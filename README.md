@@ -66,14 +66,15 @@ The track is generated for the size of the window, and a new one is made with **
 ## Run it locally
 
 The games are plain ES modules with no build step, but browsers do not load modules from `file://`,
-so serve the folder:
+so serve the folder. The simplest way needs only Python 3:
 
 ```
-npm run serve        # python3 -m http.server 8000
+python3 serve.py     # serves the folder and opens your browser
 ```
 
-then open <http://localhost:8000/>. Any static file server works. A tab can be linked directly with
-`#duel` or `#racing`.
+It uses port 8000, or the next free one (`python3 serve.py 9000` picks a different start). `npm run serve`
+does the same, and any other static file server works too. A tab can be linked directly with `#duel`
+or `#racing`.
 
 ## Tests
 
@@ -117,6 +118,7 @@ src/
 tests/               node --test files for the logic modules
 scripts/             screenshots.mjs
 docs/screenshots/    images used above
+serve.py             tiny local web server (Python 3, no dependencies)
 ```
 
 Each game module exports `mount(container)`, which returns `{ activate, deactivate }`, and `help`, an
