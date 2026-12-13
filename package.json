@@ -1,0 +1,11 @@
+{
+  "name": "squarea-js",
+  "version": "1.0.0",
+  "description": "Paper-and-pencil games on a plaid sheet, in the browser: Plaid Duel and Plaid Racing",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "serve": "python3 -m http.server 8000"
+  }
+}
