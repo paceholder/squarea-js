@@ -1,0 +1,109 @@
+// Regenerates docs/screenshots/*.png by driving the real pages in headless Chrome.
+//   npm install && npm run screenshots
+// Set CHROME_PATH if Chrome is not in one of the usual places.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import puppeteer from 'puppeteer-core';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const outDir = path.join(root, 'docs', 'screenshots');
+
+const CHROME = [
+  process.env.CHROME_PATH,
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/usr/bin/google-chrome',
+  '/usr/bin/google-chrome-stable',
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser',
+].find((p) => p && fs.existsSync(p));
+if (!CHROME) {
+  console.error('Chrome not found. Set CHROME_PATH to a Chrome or Chromium executable.');
+  process.exit(1);
+}
+
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' };
+const server = http.createServer((req, res) => {
+  const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  const file = path.join(root, rel.endsWith('/') ? rel + 'index.html' : rel);
+  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+    res.writeHead(404).end();
+    return;
+  }
+  res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
+  fs.createReadStream(file).pipe(res);
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const base = `http://127.0.0.1:${server.address().port}/`;
+
+const browser = await puppeteer.launch({ executablePath: CHROME, headless: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// `help: false` leaves the first-visit rules popup to open by itself.
+async function newPage({ help = true } = {}) {
+  const page = await (await browser.createBrowserContext()).newPage(); // fresh storage per page
+  await page.setViewport({ width: 1000, height: 860, deviceScaleFactor: 1 });
+  if (help) {
+    await page.evaluateOnNewDocument(() => {
+      for (const id of ['duel', 'racing']) localStorage.setItem(`squarea.helpSeen.${id}`, '1');
+    });
+  }
+  page.on('pageerror', (e) => { throw e; });
+  return page;
+}
+const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
+
+// --- Plaid Duel: a few moves in, played with real clicks and key presses
+{
+  const page = await newPage();
+  await page.goto(base + '#duel', { waitUntil: 'networkidle0' });
+  const box = await page.$eval('.duel canvas', (c) => { const b = c.getBoundingClientRect(); return { l: b.left, t: b.top, k: b.width / 680 }; });
+  await page.mouse.click(box.l + (40 + 6 * 30) * box.k, box.t + (40 + 6 * 30) * box.k);
+  const redToMove = () => page.$eval('.duel-info', (e) => /^Red.s move/.test(e.textContent));
+  for (const key of ['ArrowRight', 'ArrowRight', 'ArrowDown', 'ArrowDown', 'ArrowRight', 'ArrowRight', 'ArrowDown', 'ArrowDown', 'ArrowRight', 'ArrowRight', 'ArrowDown']) {
+    for (let i = 0; i < 40 && !(await redToMove()); i++) await sleep(100);
+    await page.keyboard.press(key);
+  }
+  for (let i = 0; i < 40 && !(await redToMove()); i++) await sleep(100);
+  await shot(page, 'duel.png');
+  await page.close();
+}
+
+// --- The rules popup that opens on the first visit to a game
+{
+  const page = await newPage({ help: false });
+  await page.goto(base + '#duel', { waitUntil: 'networkidle0' });
+  await page.waitForSelector('dialog[open]');
+  await sleep(200);
+  await shot(page, 'help.png');
+  await page.close();
+}
+
+// --- Plaid Racing: menu, then a three-car race in progress (Red is driven by the script)
+{
+  const page = await newPage();
+  await page.goto(base + '#racing', { waitUntil: 'networkidle0' });
+  await shot(page, 'racing-menu.png');
+  await page.$$eval('.racing-num', (b) => b[2].click()); // 3 players
+  await page.$$eval('.racing-col:nth-child(3) input[type=radio]', (r) => r[1].click()); // others: computer
+  await page.click('.racing-go');
+  await page.evaluate(async () => {
+    const { chooseMove } = await import('/src/racing/ai.js');
+    const ui = window.squarea.games.get('racing')._ui;
+    for (let i = 0; i < 10 && !ui.game.over; i++) {
+      while (ui.game.turn !== 0 && !ui.game.over) await new Promise((r) => setTimeout(r, 100));
+      const c = chooseMove(ui.game, 'Hard');
+      if (!c) break;
+      ui.playMove(c);
+    }
+    while (ui.game.turn !== 0 && !ui.game.over) await new Promise((r) => setTimeout(r, 100));
+  });
+  await sleep(300);
+  await shot(page, 'racing.png');
+  await page.close();
+}
+
+await browser.close();
+server.close();
+console.log('Wrote screenshots to', path.relative(process.cwd(), outDir) || outDir);
