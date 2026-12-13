@@ -3,9 +3,9 @@ import { randomRng } from '../rng.js';
 import { Game, DIRS, MINW, MINH, nodeKey } from './rules.js';
 import { chooseMove, LEVELS } from './ai.js';
 import { STARTX } from './track.js';
+import { CELL, M, sheetLayout } from './layout.js';
 import { strings, fmt, plural } from './strings.js';
 
-const CELL = 20, M = 14; // pixels per cell (at most) and sheet margin
 const COLORS = ['#d63031', '#0984e3', '#00a86b'];
 const PC_DELAY = 500; // ms before the computer moves, so its moves can be followed
 const REFIT_DELAY = 150; // ms of calm before a fresh track is regenerated for a new size
@@ -273,8 +273,8 @@ export class RacingUI {
   // ---------- game flow ----------
   /** Sheet size in cells for the current stage size. */
   cells() {
-    return [Math.max(MINW, Math.floor((this.cw - 2 * M) / CELL)),
-      Math.max(MINH, Math.floor((this.ch - 2 * M) / CELL))];
+    const { W, H } = sheetLayout(this.cw, this.ch, MINW, MINH);
+    return [W, H];
   }
 
   startGame(n, computers, level) {
@@ -429,7 +429,9 @@ export class RacingUI {
 
   updateScale() {
     const t = this.game.track;
-    this.cellPx = t ? Math.min(CELL, (this.cw - 2 * M) / t.W, (this.ch - 2 * M) / t.H) : CELL;
+    const { cell } = sheetLayout(this.cw, this.ch, MINW, MINH);
+    // squares grow on big screens; they shrink only when even the smallest sheet does not fit
+    this.cellPx = t ? Math.min(cell, (this.cw - 2 * M) / t.W, (this.ch - 2 * M) / t.H) : cell;
   }
 
   makeBg() {
