@@ -24,6 +24,7 @@ body {
 .help-btn:focus-visible, dialog button:focus-visible { outline: 3px solid #fdcb6e; outline-offset: 2px; }
 #stage { padding: 18px 12px 40px; }
 .panel[hidden] { display: none; }
+.panel.fill { max-width: 1100px; margin: 0 auto; height: calc(100vh - 130px); min-height: 600px; }
 .panel .error { max-width: 520px; margin: 40px auto; padding: 14px 18px; background: #fff; border-radius: 8px;
   border-left: 5px solid #d63031; }
 button, select { font: inherit; color: var(--ink); }
