@@ -13,6 +13,8 @@ const helpDialog = document.getElementById('help');
 const running = new Map(); // id -> { activate, deactivate } once mounted
 const modules = new Map(); // id -> loaded game module (for its `help` text)
 let current = null;
+// Handy for debugging and for scripts/screenshots.mjs: the mounted games by id.
+window.squarea = { games: running };
 
 const tabButtons = new Map();
 for (const g of GAMES) {
