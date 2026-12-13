@@ -1,0 +1,48 @@
+/* Page shell: plaid paper background, tab bar, help button. Games style themselves. */
+:root { color-scheme: light; --ink: #2d3436; --paper: #fdfdf6; --line: #dbe8f5; --accent: #0984e3; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; color: var(--ink);
+  font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 12px 20px;
+  background: rgba(253, 253, 246, .94); border-bottom: 2px solid var(--line); }
+.brand { margin: 0; font-size: 22px; letter-spacing: .5px; }
+.tabs { display: flex; gap: 6px; flex: 1; flex-wrap: wrap; }
+.tabs button { font: inherit; font-weight: 600; padding: 7px 16px; border-radius: 999px; cursor: pointer;
+  color: var(--ink); background: #fff; border: 2px solid #b2bec3; }
+.tabs button[aria-selected="true"] { color: #fff; background: var(--accent); border-color: #0768b5; }
+.tabs button:focus-visible { outline: 3px solid #fdcb6e; outline-offset: 2px; }
+.help-btn { width: 36px; height: 36px; padding: 0; border-radius: 50%; font-size: 20px; font-weight: 700;
+  line-height: 1; color: var(--ink); background: #fff; border: 2px solid #b2bec3; }
+.help-btn:hover { border-color: var(--accent); }
+.help-btn:focus-visible, dialog button:focus-visible { outline: 3px solid #fdcb6e; outline-offset: 2px; }
+#stage { padding: 18px 12px 40px; }
+.panel[hidden] { display: none; }
+.panel .error { max-width: 520px; margin: 40px auto; padding: 14px 18px; background: #fff; border-radius: 8px;
+  border-left: 5px solid #d63031; }
+button, select { font: inherit; color: var(--ink); }
+button { cursor: pointer; padding: 6px 14px; border-radius: 8px; background: #fff; border: 2px solid #b2bec3; }
+button:hover { border-color: var(--accent); }
+select { padding: 5px 8px; border-radius: 8px; background: #fff; border: 2px solid #b2bec3; }
+noscript { display: block; padding: 20px; text-align: center; }
+
+dialog { width: min(580px, calc(100vw - 24px)); max-height: calc(100vh - 40px); overflow: auto; padding: 20px 26px 22px;
+  color: var(--ink); background: #fff; border: 0; border-radius: 14px; box-shadow: 0 8px 40px rgba(0, 0, 0, .35); }
+dialog::backdrop { background: rgba(45, 52, 54, .5); }
+dialog h2 { margin: 0 0 10px; font-size: 22px; }
+dialog h3 { margin: 16px 0 6px; font-size: 17px; }
+dialog p { margin: 8px 0; }
+dialog ul { margin: 6px 0; padding-left: 22px; line-height: 1.5; }
+dialog li { margin: 4px 0; }
+dialog .nowrap { white-space: nowrap; }
+dialog kbd { padding: 1px 6px; font: 600 14px ui-monospace, monospace; background: #f1f2f6; border: 1px solid #b2bec3;
+  border-bottom-width: 2px; border-radius: 5px; }
+dialog .about { margin-top: 16px; font-size: 14px; color: #636e72; }
+dialog form { margin-top: 14px; text-align: right; }
+dialog button.primary { padding: 8px 22px; font-weight: 700; color: #fff; background: var(--accent); border-color: #0768b5; }

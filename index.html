@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Squarea — games on plaid paper</title>
+  <meta name="description" content="Paper-and-pencil games on a plaid sheet that run in the browser: Plaid Duel and Plaid Racing.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23fdfdf6'/%3E%3Cpath d='M8 3v26M16 3v26M24 3v26M3 8h26M3 16h26M3 24h26' stroke='%2374b9ff' stroke-width='1.5'/%3E%3Cpath d='M8 8h16v16' fill='none' stroke='%23d63031' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1 class="brand">Squarea</h1>
+    <nav class="tabs" role="tablist" id="tabs"></nav>
+    <button type="button" class="help-btn" id="help-btn" aria-label="Rules and controls" title="Rules and controls">?</button>
+  </header>
+  <main id="stage"></main>
+  <dialog id="help" aria-labelledby="help-title">
+    <h2 id="help-title"></h2>
+    <div id="help-body"></div>
+    <p class="about">Source code: <a href="https://github.com/paceholder/squarea-js">github.com/paceholder/squarea-js</a></p>
+    <form method="dialog"><button type="submit" class="primary" autofocus>Got it</button></form>
+  </dialog>
+  <noscript>This page needs JavaScript to run the games.</noscript>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
