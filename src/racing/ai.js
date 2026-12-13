@@ -11,8 +11,8 @@ import { DIRS } from './track.js';
 // ends `temp` cells farther from the finish than the best one is picked about 1/e as often).
 export const LEVELS = {
   Easy: { depth: 1, vmax: 4, blunder: 0.12, temp: 2.5 },
-  Medium: { depth: 2, vmax: 6, blunder: 0.05, temp: 2.2 },
-  Hard: { depth: 4, vmax: 8, blunder: 0.0, temp: 1.6 },
+  Medium: { depth: 3, vmax: 8, blunder: 0.02, temp: 1.8 },
+  Hard: { depth: 4, vmax: 10, blunder: 0.0, temp: 1.0 },
 };
 
 /** Best progress (negative distance to the finish) reachable in `depth` safe moves. */
