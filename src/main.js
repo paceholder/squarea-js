@@ -5,6 +5,7 @@ const GAMES = [
   { id: 'duel', title: 'Plaid Duel', load: () => import('./duel/index.js') },
   // `fill`: the game wants a definite panel height instead of sizing itself to its content
   { id: 'racing', title: 'Plaid Racing', fill: true, load: () => import('./racing/index.js') },
+  { id: 'area', title: 'Area Duel', fill: true, load: () => import('./area/index.js') },
 ];
 
 const tabsEl = document.getElementById('tabs');
