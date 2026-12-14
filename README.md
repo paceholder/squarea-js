@@ -93,6 +93,8 @@ squares at the end wins. A player with no room left is skipped.
   play at Easy, Medium or Hard.
 - **Statistics:** every answer is saved per product in this browser (`localStorage`) and kept between
   visits. Products answered wrongly come up more often, and so do products that were rarely asked.
+  The time a right answer takes is recorded too: products that are right but slow (about 19 s or more
+  on average, walking included) come up a little more often and stay amber on the heat map.
 - **Heat map:** **My progress: heat map** in the menu, or **Heat map** during a game (the computer waits
   until you come back), shows the whole 10 × 10 multiplication table: green products are good, amber ones are
   getting there, red ones are weak spots and grey ones were never asked. The weakest products are listed

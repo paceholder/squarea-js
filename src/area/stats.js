@@ -4,6 +4,11 @@
 import { randomRng } from '../rng.js';
 
 export const STATS_KEY = 'squarea.area.stats';
+// A turn includes walking the rectangle, so these are generous: up to 8 s is fast, 30 s or more is slow.
+export const FAST_SECONDS = 8;
+export const SLOW_SECONDS = 30;
+const MAX_SECONDS = 60;
+const SLOW_BOOST = 1.5; // the most a slow product adds to its weight: a nudge, not a rule
 
 /** Pick one item with probability proportional to its weight. */
 export function weightedChoice(rng, items, weights) {
@@ -64,16 +69,40 @@ export class Stats {
     return [r.ok || 0, r.fail || 0];
   }
 
-  record(pair, ok) {
+  /** `seconds` (optional) is how long a right answer took; it feeds the speed measure below. */
+  record(pair, ok, seconds = null) {
     const k = Stats.pairKey(pair[0], pair[1]);
     const r = (this.d[k] ||= { ok: 0, fail: 0 });
     r[ok ? 'ok' : 'fail'] += 1;
+    if (ok && Number.isFinite(seconds) && seconds >= 0) {
+      r.t = (r.t || 0) + Math.min(seconds, MAX_SECONDS); // a forgotten turn must not wreck the average
+      r.n = (r.n || 0) + 1;
+    }
     this.save();
+  }
+
+  /** Average seconds a right answer took, or null when none was timed. */
+  avgSeconds(a, b) {
+    const r = this.d[Stats.pairKey(a, b)];
+    return r && r.n ? r.t / r.n : null;
+  }
+
+  /** 0 (fast) .. 1 (slow): how far the average time lies between FAST_SECONDS and SLOW_SECONDS. */
+  slowness(a, b) {
+    const avg = this.avgSeconds(a, b);
+    if (avg === null) return 0;
+    return Math.min(1, Math.max(0, (avg - FAST_SECONDS) / (SLOW_SECONDS - FAST_SECONDS)));
+  }
+
+  /** Right but slow: such a product is not yet "good". */
+  isSlow(a, b) {
+    return this.slowness(a, b) >= 0.5;
   }
 
   /**
    * How likely a product is to be asked, relative to the others (never below 1):
    * - mistakes raise it, and right answers fade that again;
+   * - answers that take long add a little (at most SLOW_BOOST);
    * - a product asked rarely gets a boost that vanishes as it is practised, so a new product
    *   (weight 4) comes up more often than one answered correctly many times (close to 1).
    */
@@ -81,13 +110,13 @@ export class Stats {
     const [ok, fail] = this.get(a, b);
     const mistakes = (4 * fail) / (1 + 0.5 * ok);
     const rarity = 3 / (1 + ok + fail);
-    return 1 + mistakes + rarity;
+    return 1 + mistakes + rarity + SLOW_BOOST * this.slowness(a, b);
   }
 
-  /** The products with mistakes that will come up most often, worst first: up to n pairs [a, b]. */
+  /** The products with mistakes or slow answers that will come up most often, worst first: up to n pairs [a, b]. */
   weakest(n = 3) {
     return Stats.pairs(10)
-      .filter(([a, b]) => this.get(a, b)[1] > 0)
+      .filter(([a, b]) => this.get(a, b)[1] > 0 || this.isSlow(a, b))
       .sort((p, q) => this.weight(...q) - this.weight(...p))
       .slice(0, n);
   }

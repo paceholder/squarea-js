@@ -43,3 +43,8 @@ test('more mistakes never make a product look better', () => {
     }
   }
 });
+
+test('a product answered right but slowly stays shaky', () => {
+  assert.equal(heatStatus(10, 0, true), 'shaky');
+  assert.equal(heatStatus(1, 3, true), 'weak');
+});

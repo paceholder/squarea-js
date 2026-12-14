@@ -144,7 +144,7 @@ export class AreaUI {
     this.game = new Game({
       rng: this.rng,
       weight: (a, b) => this.stats.weight(a, b),
-      onAnswer: (pair, ok) => this.stats.record(pair, ok),
+      onAnswer: (pair, ok, secs) => this.stats.record(pair, ok, secs),
     });
     this.mode = 'hc';
     this.level = 'medium';
@@ -291,6 +291,7 @@ export class AreaUI {
   showStats(from = 'menu') {
     this.statsFrom = from;
     this.clearTimers(); // a computer's turn is paused while the heat map is open
+    if (from === 'game') this.game.pauseClock();
     this.renderStats();
     this.showView('stats');
   }
@@ -298,7 +299,7 @@ export class AreaUI {
   closeStats() {
     this.disarmReset();
     this.showView(this.statsFrom);
-    if (this.statsFrom === 'game') this.scheduleBot(); // pick up a computer's turn again
+    if (this.statsFrom === 'game') { this.game.resumeClock(); this.scheduleBot(); } // pick up a computer's turn again
   }
 
   /** Erasing the history takes two clicks, so a stray tap cannot wipe it. */
@@ -354,9 +355,11 @@ export class AreaUI {
           cell.classList.add('area-unused');
         } else {
           const [ok, fail] = this.stats.get(r, c);
-          cell.style.background = heatColor(ok, fail);
+          cell.style.background = heatColor(ok, fail, this.stats.isSlow(r, c));
           cell.append(el('span', '', ok + fail ? `${ok} / ${fail}` : ' '));
-          cell.title = `${r} × ${c} = ${r * c}: ${ok} right, ${fail} wrong`;
+          const avg = this.stats.avgSeconds(r, c);
+          cell.title = `${r} × ${c} = ${r * c}: ${ok} right, ${fail} wrong`
+            + (avg === null ? '' : `, ${avg.toFixed(0)} s per right answer`);
         }
         heat.append(cell);
       }

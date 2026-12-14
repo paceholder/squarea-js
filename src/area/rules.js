@@ -54,9 +54,12 @@ const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 export class Game {
   /**
    * rng: random source. weight(a, b): how likely a human is to be asked a x b (see Stats).
-   * onAnswer(pair, correct): called for every valid rectangle a human submits.
+   * onAnswer(pair, correct, seconds): seconds since the question was asked; called for every valid rectangle a human submits.
    */
-  constructor({ rng = randomRng, weight = () => 1, onAnswer = null } = {}) {
+  constructor({ rng = randomRng, weight = () => 1, onAnswer = null, now = () => Date.now() } = {}) {
+    this.now = now;
+    this.askedAt = 0;
+    this.pausedAt = null;
     this.rng = rng;
     this.weight = weight;
     this.onAnswer = onAnswer;
@@ -223,6 +226,8 @@ export class Game {
           : choice(this.rng, pairs);
         this.pair = pair;
         this.target = pair[0] * pair[1];
+        this.askedAt = this.now();
+        this.pausedAt = null;
         return { skipped, over: false };
       }
       skipped.push(p);
@@ -231,6 +236,21 @@ export class Game {
     this.over = true;
     this.anchor = this.head = null;
     return { skipped, over: true };
+  }
+
+  /** Seconds the current question has been open, not counting pauses. */
+  seconds() {
+    return ((this.pausedAt ?? this.now()) - this.askedAt) / 1000;
+  }
+
+  /** Stop the question clock (heat map opened mid-game) and start it again. */
+  pauseClock() {
+    this.pausedAt ??= this.now();
+  }
+
+  resumeClock() {
+    if (this.pausedAt !== null) this.askedAt += this.now() - this.pausedAt;
+    this.pausedAt = null;
   }
 
   // ---------- the walk ----------
@@ -301,7 +321,7 @@ export class Game {
     const who = this.turn;
     const { pair, target } = this;
     const correct = r.w * r.h === target;
-    if (this.humanTurn && this.onAnswer) this.onAnswer(pair, correct);
+    if (this.humanTurn && this.onAnswer) this.onAnswer(pair, correct, this.seconds());
     if (correct) {
       for (let cy = r.y; cy < r.y + r.h; cy++) for (let cx = r.x; cx < r.x + r.w; cx++) this.own.set(this.cellKey(cx, cy), who);
       this.rects.push({ ...r, owner: who });

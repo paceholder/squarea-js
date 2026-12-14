@@ -155,3 +155,27 @@ test('weakest() lists products with mistakes, worst first, and nothing when ther
   assert.equal(s.weakest(10).length, 3);
   assert.ok(!s.weakest(10).some(([a, b]) => a === 2 && b === 3));
 });
+
+test('slow right answers raise the weight a little and keep a product from being good', () => {
+  const fast = new Stats(memoryStorage());
+  const slow = new Stats(memoryStorage());
+  for (let i = 0; i < 5; i++) { fast.record([6, 7], true, 4); slow.record([6, 7], true, 40); }
+  assert.equal(fast.slowness(6, 7), 0);
+  assert.equal(slow.slowness(6, 7), 1);
+  assert.ok(slow.weight(6, 7) - fast.weight(6, 7) <= 1.5 + 1e-9);
+  assert.ok(slow.weight(6, 7) > fast.weight(6, 7));
+  assert.ok(slow.isSlow(6, 7) && !fast.isSlow(6, 7));
+  assert.deepEqual(slow.weakest(3), [[6, 7]]);
+});
+
+test('timing is optional, capped, persisted, and ignored for wrong answers', () => {
+  const st = memoryStorage();
+  const s = new Stats(st);
+  s.record([3, 4], true);
+  assert.equal(s.avgSeconds(3, 4), null);
+  s.record([3, 4], false, 99);
+  assert.equal(s.avgSeconds(3, 4), null);
+  s.record([3, 4], true, 1000);
+  assert.equal(s.avgSeconds(3, 4), 60);
+  assert.equal(new Stats(st).avgSeconds(4, 3), 60);
+});

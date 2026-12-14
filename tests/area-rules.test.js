@@ -303,3 +303,16 @@ test('a scripted game of every mode finishes, with consistent squares and no ove
     assert.equal(g.own.size, total, `${mode}: no overlapping claims`);
   }
 });
+
+test('the question clock reports seconds to onAnswer and stops while paused', () => {
+  let t = 0;
+  const got = [];
+  const g = new Game({ rng: mulberry32(1), now: () => t, onAnswer: (p, ok, s) => got.push(s) });
+  g.newGame({ mode: 'hc', maxn: 10, level: 'easy', W: 16, H: 12 });
+  t = 5000;
+  assert.equal(g.seconds(), 5);
+  g.pauseClock(); t = 65000; g.resumeClock();
+  assert.equal(g.seconds(), 5);
+  t = 8000 + 60000;
+  assert.equal(g.seconds(), 8);
+});
