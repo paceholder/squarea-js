@@ -46,7 +46,7 @@ async function newPage({ help = true } = {}) {
   await page.setViewport({ width: 1000, height: 860, deviceScaleFactor: 1 });
   if (help) {
     await page.evaluateOnNewDocument(() => {
-      for (const id of ['duel', 'racing']) localStorage.setItem(`squarea.helpSeen.${id}`, '1');
+      for (const id of ['duel', 'racing', 'area']) localStorage.setItem(`squarea.helpSeen.${id}`, '1');
     });
   }
   page.on('pageerror', (e) => { throw e; });
@@ -101,6 +101,47 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
   });
   await sleep(300);
   await shot(page, 'racing.png');
+  await page.close();
+}
+
+// --- Area Duel: the menu, then a two-human game a few turns in (so the script never waits for a
+// computer). The last walk is a stripe, which is not allowed, so it is drawn grey and hatched.
+{
+  const page = await newPage();
+  await page.goto(base + '#area', { waitUntil: 'networkidle0' });
+  await page.$$eval('.area-mode', (b) => b[0].click()); // human vs human
+  await shot(page, 'area-menu.png');
+  await page.click('.area-play');
+  await page.evaluate(() => {
+    const ui = window.squarea.games.get('area')._ui;
+    const game = ui.game;
+    for (let turn = 0; turn < 7 && !game.over; turn++) {
+      const p = game.turn;
+      const options = game.options(game.target, p);
+      const [x, y, w, h] = options[(turn * 7) % options.length]; // a spread of legal rectangles
+      const corners = [[x, y, x + w, y + h], [x + w, y, x, y + h], [x, y + h, x + w, y], [x + w, y + h, x, y]];
+      const c = corners.find((k) => game.validStart(k[0], k[1], p));
+      game.startWalk([c[0], c[1]]);
+      game.setHead([c[2], c[3]]);
+      ui.handleResult(game.submit());
+    }
+    // leave a 1-wide stripe on screen
+    const p = game.turn;
+    for (let nx = 0; nx <= game.W; nx++) {
+      for (let ny = 0; ny <= game.H; ny++) {
+        if (!game.validStart(nx, ny, p) || !game.startWalk([nx, ny])) continue;
+        for (const [dx, dy] of [[1, 4], [-1, 4], [1, -4], [-1, -4]]) {
+          game.setHead([nx + dx, ny + dy]);
+          // a stripe on free squares, so it does not cover anybody's label
+          const free = game.free(Math.min(nx, nx + dx), Math.min(ny, ny + dy), Math.abs(dx), Math.abs(dy));
+          if (game.walkProblem() && free) { ui.refresh(); return; }
+        }
+        game.cancelWalk();
+      }
+    }
+  });
+  await sleep(300);
+  await shot(page, 'area.png');
   await page.close();
 }
 
