@@ -1,9 +1,11 @@
 # Squarea
 
-Paper-and-pencil games on a plaid sheet, in the browser. Two games, one page, no install:
+Paper-and-pencil games on a plaid sheet, in the browser. Three games, one page, no install:
 
 - **Plaid Duel**: two dots walk along the grid lines and leave trails; whoever cannot move loses.
 - **Plaid Racing**: inertia racing on a generated track, for 1–3 cars, with optional computer drivers.
+- **Area Duel**: a multiplication game. Claim rectangles of exactly the area you are asked for and take
+  room away from your opponents.
 
 **Play online: <https://paceholder.github.io/squarea-js/>**
 
@@ -14,7 +16,11 @@ opens by itself the first time you visit each game.
 | --- | --- |
 | ![Plaid Duel](docs/screenshots/duel.png) | ![Plaid Racing, three cars](docs/screenshots/racing.png) |
 
-| Start menu | Rules popup |
+| Area Duel | Area Duel start menu |
+| --- | --- |
+| ![Area Duel](docs/screenshots/area.png) | ![Area Duel start menu](docs/screenshots/area-menu.png) |
+
+| Plaid Racing start menu | Rules popup |
 | --- | --- |
 | ![Plaid Racing start menu](docs/screenshots/racing-menu.png) | ![Rules popup](docs/screenshots/help.png) |
 
@@ -63,6 +69,32 @@ line. The circles on the track show every move you can make.
 
 The track is generated for the size of the window, and a new one is made with **New track**.
 
+## Area Duel
+
+Made for practising the multiplication table. Two or three players start at the corners of the sheet.
+Each turn the game names an area, say 24, and you claim a rectangle of exactly that area:
+
+1. Tap one of the circles on your boundary. At the start your boundary is the two short lines at your
+   corner.
+2. Walk X steps along one side and then Y steps along the other: tap a node, or use the arrow keys,
+   `W` `A` `S` `D` or the on-screen arrows. The rectangle you are drawing is X × Y squares.
+3. Press **Done**. If X × Y is the area you were asked for, the squares become yours, with
+   `4 × 5 = 20` written in the middle. If not, the turn passes.
+
+A rectangle has to touch your territory with a full side, has to have both sides between 2 and the
+chosen table limit (5, 7 or 10), and has to fit on free squares. So there is more than one way to make 24
+(3 × 8, 4 × 6), but not 1 × 24 or 2 × 12 on the 10 table. Illegal walks are drawn grey and hatched, with the
+reason next to the task. Rectangles take room away from the other players, and the player with the most
+squares at the end wins. A player with no room left is skipped.
+
+- **Modes:** human vs human, vs computer, vs human and computer, and vs two computers. Computers
+  play at Easy, Medium or Hard.
+- **Statistics:** every answer is saved per product in this browser (`localStorage`) and kept between
+  visits. Products answered wrongly come up more often, and so do products that were rarely asked.
+  **Statistics** in the menu shows a times-table heatmap; the history is erased there with
+  **Reset statistics**, which needs a second click to confirm. The data stays on your device and is not
+  shared between browsers.
+
 ## Run it locally
 
 The games are plain ES modules with no build step, but browsers do not load modules from `file://`,
@@ -73,8 +105,8 @@ python3 serve.py     # serves the folder and opens your browser
 ```
 
 It uses port 8000, or the next free one (`python3 serve.py 9000` picks a different start). `npm run serve`
-does the same, and any other static file server works too. A tab can be linked directly with `#duel`
-or `#racing`.
+does the same, and any other static file server works too. A tab can be linked directly with `#duel`,
+`#racing` or `#area`.
 
 ## Tests
 
@@ -114,7 +146,8 @@ src/
   rng.js             seedable random numbers
   style.css          plaid paper styling
   duel/              rules.js, ai.js, ui.js, strings.js, help.js, index.js
-  racing/            track.js, rules.js, ai.js, ui.js, strings.js, help.js, index.js
+  racing/            track.js, layout.js, rules.js, ai.js, ui.js, strings.js, help.js, index.js
+  area/              rules.js, bot.js, stats.js, label.js, ui.js, strings.js, help.js, index.js
 tests/               node --test files for the logic modules
 scripts/             screenshots.mjs
 docs/screenshots/    images used above
