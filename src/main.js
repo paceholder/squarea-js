@@ -1,12 +1,35 @@
 // Page shell: a tab per game, lazy-loaded; only the visible game runs.
 // A help dialog shows the rules of the current game, once automatically on the first visit.
 
+import { lang, pick, saveLang } from './i18n.js';
+
+const UI = pick({
+  en: { rules: 'rules and controls', rulesBtn: 'Rules and controls', source: 'Source code:', ok: 'Got it', failed: 'This game failed to load.',
+    switchTo: 'Русский', page: 'Squarea — games on plaid paper' },
+  ru: { rules: 'правила и управление', rulesBtn: 'Правила и управление', source: 'Исходный код:', ok: 'Понятно', failed: 'Не удалось загрузить игру.',
+    switchTo: 'English', page: 'Squarea — игры на клетчатой бумаге' },
+});
+
 const GAMES = [
-  { id: 'duel', title: 'Plaid Duel', load: () => import('./duel/index.js') },
+  { id: 'duel', title: pick({ en: 'Plaid Duel', ru: 'Дуэль на клетках' }), load: () => import('./duel/index.js') },
   // `fill`: the game wants a definite panel height instead of sizing itself to its content
-  { id: 'racing', title: 'Plaid Racing', fill: true, load: () => import('./racing/index.js') },
-  { id: 'area', title: 'Area Duel', fill: true, load: () => import('./area/index.js') },
+  { id: 'racing', title: pick({ en: 'Plaid Racing', ru: 'Гонки по клеточкам' }), fill: true, load: () => import('./racing/index.js') },
+  { id: 'area', title: pick({ en: 'Area Duel', ru: 'Дуэль площадей' }), fill: true, load: () => import('./area/index.js') },
 ];
+
+// ---- language: the button offers the other language; a reload makes every module pick it up ----
+document.documentElement.lang = lang;
+document.title = UI.page;
+const langBtn = document.getElementById('lang-btn');
+const other = lang === 'en' ? 'ru' : 'en';
+langBtn.textContent = other.toUpperCase();
+langBtn.title = UI.switchTo;
+langBtn.setAttribute('aria-label', UI.switchTo);
+langBtn.addEventListener('click', () => { saveLang(other); location.reload(); });
+const helpBtn = document.getElementById('help-btn');
+helpBtn.title = helpBtn.ariaLabel = UI.rulesBtn;
+document.querySelector('#help .about span').textContent = UI.source;
+document.querySelector('#help form button').textContent = UI.ok;
 
 const tabsEl = document.getElementById('tabs');
 const stage = document.getElementById('stage');
@@ -51,7 +74,7 @@ tabsEl.addEventListener('keydown', (e) => {
 function showHelp(id) {
   const help = modules.get(id)?.help;
   if (!help) return;
-  document.getElementById('help-title').textContent = `${help.title}: rules and controls`;
+  document.getElementById('help-title').textContent = `${help.title}: ${UI.rules}`;
   document.getElementById('help-body').innerHTML = help.html; // trusted static text from help.js
   if (!helpDialog.open) helpDialog.showModal();
 }
@@ -89,7 +112,7 @@ async function select(id) {
       running.set(id, mod.mount(panel));
     } catch (err) {
       console.error(err);
-      panel.innerHTML = '<p class="error">This game failed to load.</p>';
+      panel.innerHTML = `<p class="error">${UI.failed}</p>`;
       return;
     }
   }

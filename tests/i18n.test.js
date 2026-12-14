@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { plural, pick, lang } from '../src/i18n.js';
+
+test('English is the default language', () => {
+  assert.equal(lang, 'en');
+  assert.equal(pick({ en: 'a', ru: 'б' }), 'a');
+  assert.equal(pick({ en: 'a' }), 'a');
+});
+
+test('two-form plurals: 1 move, 2 moves', () => {
+  assert.equal(plural(1, ['move', 'moves']), 'move');
+  assert.equal(plural(0, ['move', 'moves']), 'moves');
+  assert.equal(plural(5, ['move', 'moves']), 'moves');
+});
+
+test('three-form plurals follow the Russian rule', () => {
+  const f = ['ход', 'хода', 'ходов'];
+  const got = [1, 2, 4, 5, 11, 12, 14, 21, 22, 25, 100, 111].map((n) => plural(n, f));
+  assert.deepEqual(got, ['ход', 'хода', 'хода', 'ходов', 'ходов', 'ходов', 'ходов', 'ход', 'хода', 'ходов', 'ходов', 'ходов']);
+});
