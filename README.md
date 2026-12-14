@@ -16,13 +16,15 @@ opens by itself the first time you visit each game.
 | --- | --- |
 | ![Plaid Duel](docs/screenshots/duel.png) | ![Plaid Racing, three cars](docs/screenshots/racing.png) |
 
-| Area Duel | Area Duel start menu |
+| Area Duel | Area Duel heat map |
 | --- | --- |
-| ![Area Duel](docs/screenshots/area.png) | ![Area Duel start menu](docs/screenshots/area-menu.png) |
+| ![Area Duel](docs/screenshots/area.png) | ![Area Duel heat map of good and weak spots](docs/screenshots/area-heat.png) |
 
-| Plaid Racing start menu | Rules popup |
+| Area Duel start menu | Plaid Racing start menu |
 | --- | --- |
-| ![Plaid Racing start menu](docs/screenshots/racing-menu.png) | ![Rules popup](docs/screenshots/help.png) |
+| ![Area Duel start menu](docs/screenshots/area-menu.png) | ![Plaid Racing start menu](docs/screenshots/racing-menu.png) |
+
+![Rules popup](docs/screenshots/help.png)
 
 ## Plaid Duel
 
