@@ -140,3 +140,18 @@ test('weightedChoice respects the weights', () => {
   for (let i = 0; i < 1000; i++) if (weightedChoice(rng, ['a', 'b'], [9, 1]) === 'a') a++;
   assert.ok(a > 850 && a < 950, String(a));
 });
+
+test('weakest() lists products with mistakes, worst first, and nothing when there are none', () => {
+  const s = new Stats(memoryStorage());
+  assert.deepEqual(s.weakest(), []);
+  s.record([2, 3], true); // practised, no mistakes: not a weak spot
+  assert.deepEqual(s.weakest(), []);
+  for (let i = 0; i < 3; i++) s.record([7, 8], false);
+  s.record([6, 9], false);
+  s.record([4, 4], false);
+  s.record([4, 4], true);
+  s.record([4, 4], true);
+  assert.deepEqual(s.weakest(2), [[7, 8], [6, 9]]);
+  assert.equal(s.weakest(10).length, 3);
+  assert.ok(!s.weakest(10).some(([a, b]) => a === 2 && b === 3));
+});

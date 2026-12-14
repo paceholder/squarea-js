@@ -3,6 +3,7 @@
 import { Game, MODES, MIN_CELL, boardPad, fieldLayout } from './rules.js';
 import { planBotMove } from './bot.js';
 import { fitLabel, labelText } from './label.js';
+import { HEAT_COLORS, heatColor } from './heat.js';
 import { Stats } from './stats.js';
 import { strings, fmt, playerName, finishText } from './strings.js';
 import { randomRng } from '../rng.js';
@@ -75,6 +76,7 @@ const CSS = `
 .area-pad .area-up { grid-column: 2; }
 .area-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .area-actions .area-primary { grid-column: 1 / -1; height: 48px; }
+.area-actions .area-heatbtn { grid-column: 1 / -1; }
 @container (max-width: 760px) {
   .area-game { flex-direction: column; }
   .area-board { flex: 1 1 260px; }
@@ -90,11 +92,25 @@ const CSS = `
 .area-stats { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 10px;
   padding: 12px; overflow: auto; }
 .area-stats h2 { margin: 0; }
+.area-stats > .area-weak, .area-stats > .area-statsum { margin: 0; }
 .area-stats p { margin: 0; max-width: 640px; text-align: center; }
-.area-heat { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; width: min(100%, 680px); }
-.area-cell { aspect-ratio: 1.15; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  border-radius: 6px; font-size: clamp(10px, 2.2vw, 16px); color: #2d3436; line-height: 1.25; }
-.area-statbar { display: flex; gap: 10px; }
+.area-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; font-size: 14px; }
+.area-legenditem { display: inline-flex; align-items: center; gap: 6px; }
+.area-swatch { width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(45, 52, 54, .35); }
+/* the table shrinks with the window height so it fits without scrolling on a laptop */
+.area-heat { display: grid; grid-template-columns: 0.7fr repeat(10, 1fr); gap: 3px;
+  width: min(100%, 760px, calc((100vh - 400px) * 1.36)); min-width: 300px; }
+.area-axis { display: flex; align-items: center; justify-content: center; font-weight: 800; color: #2d3436;
+  background: #dfe6e9; border-radius: 6px; font-size: clamp(11px, 2.2vw, 17px); }
+.area-cell { aspect-ratio: 1.4; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border-radius: 6px; font-size: clamp(10px, 2vw, 17px); color: #2d3436; line-height: 1.2; }
+.area-cell b { font-size: 1.15em; }
+.area-cell span { font-size: .72em; }
+.area-unused { background: repeating-linear-gradient(45deg, #f8f9fa, #f8f9fa 5px, #eceff1 5px, #eceff1 10px); color: #9aa5ab; }
+.area-weak { font-weight: 700; }
+/* the buttons stay in view while the table scrolls on a small screen */
+.area-statbar { display: flex; gap: 10px; position: sticky; bottom: -12px; padding: 8px 12px 10px;
+  background: #fdfdf6; border-radius: 10px; }
 `;
 
 function el(tag, cls, text) {
@@ -109,19 +125,6 @@ function darker(hex, factor = 1.25) {
   const n = parseInt(hex.slice(1), 16);
   const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v / factor));
   return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
-}
-
-/** Statistics cell colour: grey when unseen, otherwise green (no mistakes) to red (all mistakes). */
-export function heatColor(ok, fail) {
-  const tot = ok + fail;
-  if (!tot) return '#f1f2f6';
-  const h = (120 * (1 - fail / tot)) / 60; // hue in sextants, 0 (red) .. 2 (green)
-  const s = 110 / 255;
-  const v = 245 / 255;
-  const f = h - Math.floor(h);
-  const p = v * (1 - s), q = v * (1 - s * f), t = v * (1 - s * (1 - f));
-  const [r, g, b] = [[v, t, p], [q, v, p], [p, v, t]][Math.min(2, Math.floor(h))];
-  return `rgb(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)})`;
 }
 
 function injectCss() {
@@ -205,6 +208,7 @@ export class AreaUI {
               <button type="button" class="area-btn area-primary area-done"></button>
               <button type="button" class="area-btn area-reset">${s.resetWalk}</button>
               <button type="button" class="area-btn area-menubtn">${s.menu}</button>
+              <button type="button" class="area-btn area-heatbtn">${s.heatBtn}</button>
             </div>
           </div>
         </aside>
@@ -212,6 +216,8 @@ export class AreaUI {
       <section class="area-stats" data-view="stats">
         <h2>${s.statsTitle}</h2>
         <p>${s.statsHelp}</p>
+        <p class="area-weak"></p>
+        <div class="area-legend"></div>
         <div class="area-heat"></div>
         <p class="area-statsum"></p>
         <div class="area-statbar">
@@ -245,8 +251,9 @@ export class AreaUI {
     for (const b of this.levelBtns) b.addEventListener('click', () => this.setLevel(b.dataset.level));
     this.levelBox = $('.area-levelbox');
     $('.area-play').addEventListener('click', () => this.startGame());
-    $('.area-statsbtn').addEventListener('click', () => this.showStats());
-    $('.area-statback').addEventListener('click', () => { this.disarmReset(); this.showView('menu'); });
+    $('.area-statsbtn').addEventListener('click', () => this.showStats('menu'));
+    $('.area-heatbtn').addEventListener('click', () => this.showStats('game'));
+    $('.area-statback').addEventListener('click', () => this.closeStats());
     $('.area-statreset').addEventListener('click', () => this.onResetClick());
 
     for (const b of this.padBtns) {
@@ -280,10 +287,18 @@ export class AreaUI {
     for (const b of this.levelBtns) b.setAttribute('aria-pressed', String(b.dataset.level === key));
   }
 
-  showStats() {
-    this.clearTimers();
+  /** Show the heat map; `from` is the view to go back to ('menu', or 'game' to peek mid-game). */
+  showStats(from = 'menu') {
+    this.statsFrom = from;
+    this.clearTimers(); // a computer's turn is paused while the heat map is open
     this.renderStats();
     this.showView('stats');
+  }
+
+  closeStats() {
+    this.disarmReset();
+    this.showView(this.statsFrom);
+    if (this.statsFrom === 'game') this.scheduleBot(); // pick up a computer's turn again
   }
 
   /** Erasing the history takes two clicks, so a stray tap cannot wipe it. */
@@ -313,17 +328,44 @@ export class AreaUI {
     this.root.querySelector('.area-statsum').textContent = right + wrong
       ? fmt(strings.statsTotal, { n: right + wrong, wrong })
       : strings.statsEmpty;
+
+    const legend = this.root.querySelector('.area-legend');
+    legend.textContent = '';
+    for (const [key, label] of [['new', strings.legendNew], ['weak', strings.legendWeak],
+      ['shaky', strings.legendShaky], ['good', strings.legendGood]]) {
+      const item = el('span', 'area-legenditem');
+      const swatch = el('i', 'area-swatch');
+      swatch.style.background = HEAT_COLORS[key];
+      item.append(swatch, label);
+      legend.append(item);
+    }
+
+    // the classic 10 x 10 table with the numbers along the edges
     const heat = this.root.querySelector('.area-heat');
     heat.textContent = '';
-    for (let b = 2; b <= 10; b++) {
-      for (let a = 2; a <= 10; a++) {
-        const [ok, fail] = this.stats.get(a, b);
-        const c = el('div', 'area-cell');
-        c.style.background = heatColor(ok, fail);
-        c.append(el('b', '', `${a}×${b}`), el('span', '', ok + fail ? `${ok} / ${fail}` : ' '));
-        heat.append(c);
+    heat.append(el('div', 'area-axis', '×'));
+    for (let c = 1; c <= 10; c++) heat.append(el('div', 'area-axis', String(c)));
+    for (let r = 1; r <= 10; r++) {
+      heat.append(el('div', 'area-axis', String(r)));
+      for (let c = 1; c <= 10; c++) {
+        const cell = el('div', 'area-cell');
+        cell.append(el('b', '', String(r * c)));
+        if (r === 1 || c === 1) { // the game never asks for a side of 1
+          cell.classList.add('area-unused');
+        } else {
+          const [ok, fail] = this.stats.get(r, c);
+          cell.style.background = heatColor(ok, fail);
+          cell.append(el('span', '', ok + fail ? `${ok} / ${fail}` : ' '));
+          cell.title = `${r} × ${c} = ${r * c}: ${ok} right, ${fail} wrong`;
+        }
+        heat.append(cell);
       }
     }
+
+    const weak = this.stats.weakest(3);
+    this.root.querySelector('.area-weak').textContent = weak.length
+      ? fmt(strings.weakLine, { list: weak.map(([a, b]) => `${a}×${b}`).join(', ') })
+      : strings.weakNone;
   }
 
   toMenu() {

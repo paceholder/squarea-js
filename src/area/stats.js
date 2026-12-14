@@ -84,6 +84,14 @@ export class Stats {
     return 1 + mistakes + rarity;
   }
 
+  /** The products with mistakes that will come up most often, worst first: up to n pairs [a, b]. */
+  weakest(n = 3) {
+    return Stats.pairs(10)
+      .filter(([a, b]) => this.get(a, b)[1] > 0)
+      .sort((p, q) => this.weight(...q) - this.weight(...p))
+      .slice(0, n);
+  }
+
   /** Total [right, wrong] answers recorded over all products. */
   totals() {
     let ok = 0, fail = 0;

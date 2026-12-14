@@ -91,9 +91,11 @@ squares at the end wins. A player with no room left is skipped.
   play at Easy, Medium or Hard.
 - **Statistics:** every answer is saved per product in this browser (`localStorage`) and kept between
   visits. Products answered wrongly come up more often, and so do products that were rarely asked.
-  **Statistics** in the menu shows a times-table heatmap; the history is erased there with
-  **Reset statistics**, which needs a second click to confirm. The data stays on your device and is not
-  shared between browsers.
+- **Heat map:** **My progress: heat map** in the menu, or **Heat map** during a game (the computer waits
+  until you come back), shows the whole 10 × 10 multiplication table: green products are good, amber ones are
+  getting there, red ones are weak spots and grey ones were never asked. The weakest products are listed
+  above the table. The history is erased there with **Reset statistics**, which needs a second click to
+  confirm. The data stays on your device and is not shared between browsers.
 
 ## Run it locally
 
@@ -147,7 +149,7 @@ src/
   style.css          plaid paper styling
   duel/              rules.js, ai.js, ui.js, strings.js, help.js, index.js
   racing/            track.js, layout.js, rules.js, ai.js, ui.js, strings.js, help.js, index.js
-  area/              rules.js, bot.js, stats.js, label.js, ui.js, strings.js, help.js, index.js
+  area/              rules.js, bot.js, stats.js, heat.js, label.js, ui.js, strings.js, help.js, index.js
 tests/               node --test files for the logic modules
 scripts/             screenshots.mjs
 docs/screenshots/    images used above
