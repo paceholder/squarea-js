@@ -1,7 +1,9 @@
 // Plaid Racing: all user-visible text. `{name}`-style placeholders are filled in by fmt(); words
 // that depend on a count are [singular, plural] pairs, picked by plural().
 
-export const strings = {
+import { pick } from '../i18n.js';
+
+const en = {
   title: 'PLAID RACING',
   howMany: 'How many players?',
   timeTrial: 'Time trial',
@@ -30,12 +32,40 @@ export const strings = {
   canvasLabel: 'Racing track on graph paper',
 };
 
+const ru = {
+  title: 'ГОНКИ ПО КЛЕТОЧКАМ',
+  howMany: 'Сколько игроков?',
+  timeTrial: 'Заезд на время',
+  others: 'Остальные игроки:',
+  human: 'Человек',
+  computer: 'Компьютер',
+  levels: { Easy: 'Лёгкий', Medium: 'Средний', Hard: 'Сложный' },
+  start: 'СТАРТ',
+  newTrack: 'Новая трасса',
+  menu: 'Меню',
+  hint: 'Выбери направление (прямо или под углом 45°) и скорость (−1, 0 или +1): кружки показывают '
+    + 'возможные ходы. Не задень стену и первым пересеки финиш!',
+  names: ['Красный', 'Синий', 'Зелёный'],
+  nameWithPc: '{name} (ПК: {level})',
+  turnOf: 'Ходит {name} — скорость {speed}',
+  toSpeed: '  →  скорость {speed}',
+  crashMark: ' (АВАРИЯ)',
+  wins: '{name} побеждает за {turns} {turnWord}!',
+  blocked: '{name} заблокирован и пропускает ход.',
+  crashed: '{name} врезался в стену!',
+  statsItem: '{name}: {turns} {turnWord}, {crashes} {crashWord}',
+  turnWord: ['ход', 'хода', 'ходов'],
+  crashWord: ['авария', 'аварии', 'аварий'],
+  startLabel: 'СТАРТ',
+  finishLabel: 'ФИНИШ',
+  canvasLabel: 'Гоночная трасса на клетчатой бумаге',
+};
+
+export const strings = pick({ en, ru });
+
 /** Replace {key} placeholders with values from `params`. */
 export function fmt(text, params = {}) {
   return text.replace(/\{(\w+)\}/g, (_, k) => (params[k] ?? ''));
 }
 
-/** Pick the word form for the count n: 1 move, 2 moves. */
-export function plural(n, forms) {
-  return n === 1 ? forms[0] : forms[1];
-}
+export { plural } from '../i18n.js';
