@@ -1,5 +1,7 @@
 // Rules and controls shown in the shell's help dialog. Trusted static HTML.
-export const help = {
+import { pick } from '../i18n.js';
+
+const en = {
   title: 'Area Duel',
   html: `
     <p>A multiplication game on a plaid sheet. Each turn you are given an <b>area</b>, for example 12, and you build a rectangle of exactly that area. <b>The player with the most squares at the end wins.</b></p>
@@ -14,6 +16,27 @@ export const help = {
     <ul>
       <li>Tap or click a circle to start, then tap the board, drag, use the arrow buttons, or press the arrow keys or <span class="nowrap"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></span> to move the end of your walk.</li>
       <li><kbd>Enter</kbd> or <b>Done</b> submits; <kbd>Esc</kbd>, <kbd>Backspace</kbd> or <b>Reset walk</b> starts the walk again.</li>
-      <li>Choose humans and computers in the menu. Computers come in Easy, Medium and Hard: harder ones block you better and slip less often. The <b>Statistics</b> page shows which products you get wrong, and those are asked more often.</li>
+      <li>Choose humans and computers in the menu. Computers come in Easy, Medium and Hard: harder ones block you better and slip less often. The <b>heat map</b> shows which products you get wrong or answer slowly, and those are asked more often.</li>
     </ul>`,
 };
+
+const ru = {
+  title: 'Дуэль площадей',
+  html: `
+    <p>Игра на умножение на клетчатом листе. Каждый ход тебе называют <b>площадь</b>, например 12, и нужно построить прямоугольник ровно такой площади. <b>Побеждает тот, у кого в конце больше клеток.</b></p>
+    <ul>
+      <li>Каждый игрок начинает в углу листа. Твоя база — две короткие линии вдоль стен (цвета игрока), а кружки показывают, откуда можно начинать путь.</li>
+      <li>Нажми на кружок и иди: сначала вбок, потом вверх или вниз. Площадь прямоугольника = <i>ширина &times; высота</i>, например 3&times;4 = 12.</li>
+      <li>Прямоугольник должен касаться твоей территории (или базы) стороной, лежать на свободных клетках, а обе стороны должны быть не меньше 2 и не больше выбранной таблицы. Недопустимый путь рисуется серым в штриховку, а справа написана причина.</li>
+      <li>Нажми <b>Готово</b>. Если площадь верна, клетки твои. Если нет — ход переходит.</li>
+      <li>Прямоугольники отнимают место у остальных: загораживай соперников! Игрок, которому некуда расти, пропускает ход, а игра заканчивается, когда никто не может ходить.</li>
+    </ul>
+    <h3>Управление</h3>
+    <ul>
+      <li>Нажми на кружок, чтобы начать, потом нажимай на поле, веди пальцем, используй кнопки-стрелки или клавиши-стрелки и <span class="nowrap"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></span>, чтобы двигать конец пути.</li>
+      <li><kbd>Enter</kbd> или <b>Готово</b> — подтвердить; <kbd>Esc</kbd>, <kbd>Backspace</kbd> или <b>Заново</b> — начать путь сначала.</li>
+      <li>Людей и компьютеров выбирают в меню. Компьютер бывает Лёгким, Средним и Сложным: сильные загораживают лучше и реже ошибаются. <b>Карта</b> показывает, какие примеры у тебя не получаются или решаются долго, — они выпадают чаще.</li>
+    </ul>`,
+};
+
+export const help = pick({ en, ru });

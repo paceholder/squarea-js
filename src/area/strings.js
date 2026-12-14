@@ -1,6 +1,7 @@
-// Area Duel: all user-visible text (English). {name}-style placeholders are filled in by fmt().
+// Area Duel: all user-visible text, English and Russian. {name}-style placeholders are filled in by fmt().
+import { pick } from '../i18n.js';
 
-export const strings = {
+const en = {
   title: 'Area Duel',
   tagline: 'Build rectangles of the area you are asked for, claim the field and block your opponents!',
   tables: 'Multiplication table up to {n}',
@@ -72,6 +73,79 @@ export const strings = {
   statsTotal: '{n} answers recorded, {wrong} wrong. Saved in this browser.',
   statsEmpty: 'No answers recorded yet. They are saved in this browser between visits.',
 };
+
+const ru = {
+  title: 'Дуэль площадей',
+  tagline: 'Строй прямоугольники нужной площади, захватывай поле и загораживай соперников!',
+  tables: 'Таблица умножения до {n}',
+  modes: {
+    hh: 'Человек — Человек',
+    hc: 'Человек — Компьютер',
+    hhc: 'Человек — Человек — Компьютер',
+    hcc: 'Человек — Два компьютера',
+  },
+  levelTitle: 'Уровень компьютера',
+  levels: { easy: 'Лёгкий', medium: 'Средний', hard: 'Сложный' },
+  play: 'Играть',
+  statistics: 'Мой прогресс: карта',
+  heatBtn: 'Карта',
+  names: ['Красный', 'Синий', 'Зелёный'],
+  you: 'Ты',
+  computer: 'Компьютер',
+  question: 'Построй прямоугольник площадью {n}',
+  gameOver: 'Игра окончена',
+  steps: 'Шаги: → {x}   ↓ {y}',
+  squares: 'клеток',
+  done: 'Готово',
+  playAgain: 'Играть ещё',
+  resetWalk: 'Заново',
+  menu: 'Меню',
+  up: 'Вверх',
+  down: 'Вниз',
+  left: 'Влево',
+  right: 'Вправо',
+  boardLabel: 'Поле игры «Дуэль площадей»',
+  startHint: 'Нажми на кружок у своего угла.',
+  walkHint: 'Иди стрелками или W A S D, или нажимай на поле, потом нажми «Готово».',
+  startRefused: 'Начинать можно только с кружка на твоей границе.',
+  needStart: 'Сначала нажми на кружок на своей границе.',
+  rejected: {
+    flat: 'Пройди и вбок, и вниз — нужен прямоугольник.',
+    thin: 'Ширина и высота должны быть хотя бы 2.',
+    long: 'Слишком длинно: сторона не больше {max}.',
+    occupied: 'Часть клеток уже занята. Выбери другое место.',
+    detached: 'Прямоугольник должен касаться твоей территории стороной.',
+  },
+  problems: {
+    thin: 'Слишком узко: ширина и высота — хотя бы 2',
+    long: 'Слишком длинно: сторона не больше {max}',
+    occupied: 'Тут уже занято',
+    detached: 'Не касается твоей территории',
+  },
+  correct: '{who}: {w}×{h} = {area}. Верно! +{area} клеток.',
+  wrong: '{who}: {w}×{h} = {area}, а нужно {target} (например, {a}×{b}). Ход переходит.',
+  skipped: '{who}: больше некуда расти — ход пропущен.',
+  noRoom: 'Места больше нет.',
+  draw: 'Ничья!',
+  youWin: 'Ты победил!',
+  computerWins: 'Победил компьютер!',
+  winner: 'Победитель: {name}!',
+  statsTitle: 'Твоя таблица умножения',
+  statsHelp: 'В каждой клетке — произведение и ответы верно / с ошибкой. Слабые места и редко встречавшиеся примеры выпадают чаще. Строка и столбец 1 в игре не используются.',
+  legendNew: 'Ещё не было',
+  legendWeak: 'Слабое место',
+  legendShaky: 'Почти получается',
+  legendGood: 'Хорошо',
+  weakLine: 'Будут выпадать чаще: {list}',
+  weakNone: 'Слабых мест пока нет. Играй дальше — они появятся здесь.',
+  back: 'Назад',
+  resetStats: 'Сбросить статистику',
+  resetConfirm: 'Стереть всё? Нажми ещё раз',
+  statsTotal: 'Записано ответов: {n}, из них с ошибкой: {wrong}. Хранится в этом браузере.',
+  statsEmpty: 'Ответов пока нет. Они сохраняются в этом браузере между визитами.',
+};
+
+export const strings = pick({ en, ru });
 
 /** Replace {key} placeholders with values from `params`. */
 export function fmt(text, params = {}) {
