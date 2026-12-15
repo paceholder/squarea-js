@@ -8,6 +8,7 @@ import { HINT_AFTER_SECONDS, hintFor } from './hints.js';
 import { strings as s, fmt } from './strings.js';
 
 const MAX_KEY = 'squarea.trainer.max';
+const WRONG_DELAY_MS = 1000;  // a full-length wrong answer left alone this long counts as a miss (time to fix a typo)
 const ACCEPT_DELAY_MS = 400; // how long a complete right answer stays on screen before it is accepted
 
 const CSS = `
@@ -38,6 +39,7 @@ const CSS = `
   font-size: clamp(44px, 13vw, 130px); font-weight: 800; line-height: 1.15; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tr-input { width: 3.1ch; font: inherit; color: #0984e3; text-align: left; background: transparent; border: 0;
   border-bottom: .06em solid #0984e3; border-radius: 0; padding: 0; outline: none; }
+.tr-input.tr-pending { color: #2d3436; background: #ffeaa7; border-bottom-color: #e17055; }
 .tr-input:disabled { color: #d63031; opacity: 1; -webkit-text-fill-color: #d63031; }
 .tr-task.tr-flash { animation: tr-flash .5s ease-out; }
 @keyframes tr-flash { from { background: #9be3b4; } to { background: transparent; } }
@@ -157,9 +159,17 @@ export class TrainerUI {
       this.input.value = this.input.value.replace(/\D/g, '');
       // a right answer is accepted as soon as it is complete; a wrong one waits for Enter
       clearTimeout(this.acceptTimer);
-      if (this.phase === 'ask' && this.input.value !== '' && Number(this.input.value) === this.q[0] * this.q[1]) {
+      this.input.classList.remove('tr-pending');
+      const typed = this.input.value;
+      if (this.phase !== 'ask' || typed === '') return;
+      const product = this.q[0] * this.q[1];
+      if (Number(typed) === product) {
         const secs = this.elapsed(); // timed at the last digit, not after the pause
         this.acceptTimer = setTimeout(() => this.submit(secs), ACCEPT_DELAY_MS);
+      } else if (typed.length >= String(product).length) {
+        // too long to become right by typing more: a typo gets a second to be fixed, then it counts as wrong
+        this.input.classList.add('tr-pending'); // about to count as wrong: still time to fix it
+        this.acceptTimer = setTimeout(() => this.submit(), WRONG_DELAY_MS);
       }
     });
     this.okBtn.addEventListener('click', () => this.submit());
@@ -189,6 +199,7 @@ export class TrainerUI {
     document.removeEventListener('keydown', this.onKey);
     this.pauseClock();
     clearTimeout(this.acceptTimer);
+    this.input.classList.remove('tr-pending');
     this.disarmReset();
   }
 
@@ -231,6 +242,7 @@ export class TrainerUI {
     this.task.querySelector('.tr-q').textContent = `${this.q[0]} × ${this.q[1]} =`;
     this.task.querySelector('.tr-answer').textContent = '';
     this.input.value = '';
+    this.input.classList.remove('tr-pending');
     this.input.disabled = false;
     this.input.hidden = false;
     this.skipBtn.classList.remove('tr-hidden');
@@ -255,6 +267,7 @@ export class TrainerUI {
 
   submit(doneAt = null) {
     clearTimeout(this.acceptTimer);
+    this.input.classList.remove('tr-pending');
     if (this.phase !== 'ask' || this.input.value === '') return;
     const secs = doneAt ?? this.elapsed();
     const typed = this.input.value;
@@ -345,6 +358,7 @@ export class TrainerUI {
     if (this.view !== 'quiz') return;
     this.input.blur();
     clearTimeout(this.acceptTimer);
+    this.input.classList.remove('tr-pending');
     this.pauseClock();
     this.showView('pause');
     this.root.querySelector('.tr-resume').focus();
