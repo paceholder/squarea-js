@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Stats, memoryStorage, weightedChoice, STATS_KEY } from '../src/area/stats.js';
+import { Stats, memoryStorage, weightedChoice, sharedStats, STATS_KEY } from '../src/area/stats.js';
 import { mulberry32 } from '../src/rng.js';
 
 test('a new product has weight 4; mistakes raise it, right answers lower it', () => {
@@ -178,4 +178,30 @@ test('timing is optional, capped, persisted, and ignored for wrong answers', () 
   s.record([3, 4], true, 1000);
   assert.equal(s.avgSeconds(3, 4), 60);
   assert.equal(new Stats(st).avgSeconds(4, 3), 60);
+});
+
+test('trainer times are kept apart from Area Duel turn times and use a shorter scale', () => {
+  const s = new Stats(memoryStorage());
+  for (let i = 0; i < 4; i++) s.record([6, 7], true, 12, true); // 12 s is slow for a typed answer
+  assert.equal(s.avgDrillSeconds(6, 7), 12);
+  assert.equal(s.avgSeconds(6, 7), null, 'the turn average is untouched');
+  assert.equal(s.turnSlowness(6, 7), 0);
+  assert.equal(s.drillSlowness(6, 7), 1);
+  assert.ok(s.isSlow(6, 7));
+  assert.deepEqual(s.get(6, 7), [4, 0], 'right answers count for both games');
+  for (let i = 0; i < 4; i++) s.record([4, 5], true, 12); // the same 12 s in Area Duel is fast
+  assert.ok(!s.isSlow(4, 5));
+});
+
+test('a slow trainer product weighs more than a slow Area Duel one, and wrong trainer answers count', () => {
+  const a = new Stats(memoryStorage()), b = new Stats(memoryStorage());
+  for (let i = 0; i < 5; i++) { a.record([6, 7], true, 40, true); b.record([6, 7], true, 40); }
+  assert.ok(a.weight(6, 7) > b.weight(6, 7));
+  a.record([3, 3], false, null, true);
+  assert.deepEqual(a.get(3, 3), [0, 1]);
+});
+
+test('two views of one storage share data only through sharedStats()', () => {
+  const s1 = sharedStats(), s2 = sharedStats();
+  assert.equal(s1, s2);
 });

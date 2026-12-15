@@ -46,7 +46,7 @@ async function newPage({ help = true } = {}) {
   await page.setViewport({ width: 1000, height: 860, deviceScaleFactor: 1 });
   if (help) {
     await page.evaluateOnNewDocument(() => {
-      for (const id of ['duel', 'racing', 'area']) localStorage.setItem(`squarea.helpSeen.${id}`, '1');
+      for (const id of ['duel', 'racing', 'area', 'trainer']) localStorage.setItem(`squarea.helpSeen.${id}`, '1');
     });
   }
   page.on('pageerror', (e) => { throw e; });
@@ -158,6 +158,28 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
   await page.click('.area-statsbtn');
   await sleep(300);
   await shot(page, 'area-heat.png');
+  await page.close();
+}
+
+// --- Times Trainer: a question with an answer half typed, and the miss screen
+{
+  const page = await newPage();
+  const history = { '7,8': { ok: 1, fail: 4 }, '6,9': { ok: 0, fail: 2 }, '5,5': { ok: 9, fail: 0, dt: 12, dn: 9 } };
+  await page.evaluateOnNewDocument((h) => localStorage.setItem('squarea.area.stats', JSON.stringify(h)), history);
+  await page.goto(base + '#trainer', { waitUntil: 'networkidle0' });
+  // a fixed question and a few answers, so the strip at the top has numbers in it
+  await page.evaluate(() => {
+    const ui = window.squarea.games.get('trainer')._ui;
+    for (const [a, b, ok] of [[3, 4, 1], [6, 7, 1], [2, 9, 1], [8, 5, 0], [4, 4, 1]]) ui.session.answer(!!ok, 2.4);
+    ui.q = [7, 8];
+    ui.refreshFigures();
+    ui.ask();
+    ui.q = [7, 8];
+    ui.task.querySelector('.tr-q').textContent = '7 × 8 =';
+  });
+  await page.keyboard.type('5');
+  await sleep(700); // the flash of the last answer has faded
+  await shot(page, 'trainer.png');
   await page.close();
 }
 

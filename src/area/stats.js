@@ -7,8 +7,12 @@ export const STATS_KEY = 'squarea.area.stats';
 // A turn includes walking the rectangle, so these are generous: up to 8 s is fast, 30 s or more is slow.
 export const FAST_SECONDS = 8;
 export const SLOW_SECONDS = 30;
+// The trainer times a typed answer only (no walking), so it has its own, much shorter scale.
+export const DRILL_FAST_SECONDS = 3;
+export const DRILL_SLOW_SECONDS = 10;
 const MAX_SECONDS = 60;
 const SLOW_BOOST = 1.5; // the most a slow product adds to its weight: a nudge, not a rule
+const DRILL_SLOW_BOOST = 3; // in the trainer, speed is the point, so slowness counts for more
 
 /** Pick one item with probability proportional to its weight. */
 export function weightedChoice(rng, items, weights) {
@@ -69,14 +73,19 @@ export class Stats {
     return [r.ok || 0, r.fail || 0];
   }
 
-  /** `seconds` (optional) is how long a right answer took; it feeds the speed measure below. */
-  record(pair, ok, seconds = null) {
+  /**
+   * `seconds` (optional) is how long a right answer took; it feeds the speed measure below.
+   * `drill` says the answer came from the trainer: its times are kept apart from Area Duel turns
+   * (fields dt/dn instead of t/n) because the two are not comparable. Right/wrong counts are shared.
+   */
+  record(pair, ok, seconds = null, drill = false) {
     const k = Stats.pairKey(pair[0], pair[1]);
     const r = (this.d[k] ||= { ok: 0, fail: 0 });
     r[ok ? 'ok' : 'fail'] += 1;
     if (ok && Number.isFinite(seconds) && seconds >= 0) {
-      r.t = (r.t || 0) + Math.min(seconds, MAX_SECONDS); // a forgotten turn must not wreck the average
-      r.n = (r.n || 0) + 1;
+      const [sum, count] = drill ? ['dt', 'dn'] : ['t', 'n'];
+      r[sum] = (r[sum] || 0) + Math.min(seconds, MAX_SECONDS); // a forgotten turn must not wreck the average
+      r[count] = (r[count] || 0) + 1;
     }
     this.save();
   }
@@ -87,11 +96,29 @@ export class Stats {
     return r && r.n ? r.t / r.n : null;
   }
 
+  /** Average seconds a right answer took in the trainer, or null when none was timed. */
+  avgDrillSeconds(a, b) {
+    const r = this.d[Stats.pairKey(a, b)];
+    return r && r.dn ? r.dt / r.dn : null;
+  }
+
   /** 0 (fast) .. 1 (slow): how far the average time lies between FAST_SECONDS and SLOW_SECONDS. */
-  slowness(a, b) {
+  turnSlowness(a, b) {
     const avg = this.avgSeconds(a, b);
     if (avg === null) return 0;
     return Math.min(1, Math.max(0, (avg - FAST_SECONDS) / (SLOW_SECONDS - FAST_SECONDS)));
+  }
+
+  /** The same for the trainer, on the shorter DRILL_* scale. */
+  drillSlowness(a, b) {
+    const avg = this.avgDrillSeconds(a, b);
+    if (avg === null) return 0;
+    return Math.min(1, Math.max(0, (avg - DRILL_FAST_SECONDS) / (DRILL_SLOW_SECONDS - DRILL_FAST_SECONDS)));
+  }
+
+  /** The worse of the two: a product that is slow in either game is slow. */
+  slowness(a, b) {
+    return Math.max(this.turnSlowness(a, b), this.drillSlowness(a, b));
   }
 
   /** Right but slow: such a product is not yet "good". */
@@ -110,7 +137,7 @@ export class Stats {
     const [ok, fail] = this.get(a, b);
     const mistakes = (4 * fail) / (1 + 0.5 * ok);
     const rarity = 3 / (1 + ok + fail);
-    return 1 + mistakes + rarity + SLOW_BOOST * this.slowness(a, b);
+    return 1 + mistakes + rarity + SLOW_BOOST * this.turnSlowness(a, b) + DRILL_SLOW_BOOST * this.drillSlowness(a, b);
   }
 
   /** The products with mistakes or slow answers that will come up most often, worst first: up to n pairs [a, b]. */
@@ -137,6 +164,7 @@ export class Stats {
     return weightedChoice(rng, pairs, pairs.map(([a, b]) => this.weight(a, b)));
   }
 
+  /** Forget everything, here and in storage. */
   reset() {
     this.d = {};
     this.save();
@@ -147,4 +175,13 @@ export class Stats {
       this.storage.setItem(this.key, JSON.stringify(this.d));
     } catch { /* storage full or blocked: keep going in memory */ }
   }
+}
+
+let shared = null;
+/**
+ * The one Stats object of the page. Area Duel and the trainer both write to the same record, and each
+ * save writes the whole thing, so they must not hold separate copies that would overwrite each other.
+ */
+export function sharedStats() {
+  return (shared ||= new Stats());
 }

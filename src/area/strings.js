@@ -1,5 +1,8 @@
 // Area Duel: all user-visible text, English and Russian. {name}-style placeholders are filled in by fmt().
-import { pick } from '../i18n.js';
+import { pick, fmt } from '../i18n.js';
+import { heatStrings } from '../heatstrings.js';
+
+export { fmt };
 
 const en = {
   title: 'Area Duel',
@@ -58,20 +61,6 @@ const en = {
   youWin: 'You win!',
   computerWins: 'The computer wins!',
   winner: 'Winner: {name}!',
-  // statistics
-  statsTitle: 'Your multiplication table',
-  statsHelp: 'Each cell is a product with its right / wrong answers. Weak spots, and products that were rarely asked, come up more often. Row and column 1 are not used in the game.',
-  legendNew: 'Not asked yet',
-  legendWeak: 'Weak spot',
-  legendShaky: 'Getting there',
-  legendGood: 'Good',
-  weakLine: 'Coming up more often: {list}',
-  weakNone: 'No weak spots yet. Keep playing and they will show up here.',
-  back: 'Back',
-  resetStats: 'Reset statistics',
-  resetConfirm: 'Really erase everything? Click again',
-  statsTotal: '{n} answers recorded, {wrong} wrong. Saved in this browser.',
-  statsEmpty: 'No answers recorded yet. They are saved in this browser between visits.',
 };
 
 const ru = {
@@ -130,27 +119,9 @@ const ru = {
   youWin: 'Ты победил!',
   computerWins: 'Победил компьютер!',
   winner: 'Победитель: {name}!',
-  statsTitle: 'Твоя таблица умножения',
-  statsHelp: 'В каждой клетке — произведение и ответы верно / с ошибкой. Слабые места и редко встречавшиеся примеры выпадают чаще. Строка и столбец 1 в игре не используются.',
-  legendNew: 'Ещё не было',
-  legendWeak: 'Слабое место',
-  legendShaky: 'Почти получается',
-  legendGood: 'Хорошо',
-  weakLine: 'Будут выпадать чаще: {list}',
-  weakNone: 'Слабых мест пока нет. Играй дальше — они появятся здесь.',
-  back: 'Назад',
-  resetStats: 'Сбросить статистику',
-  resetConfirm: 'Стереть всё? Нажми ещё раз',
-  statsTotal: 'Записано ответов: {n}, из них с ошибкой: {wrong}. Хранится в этом браузере.',
-  statsEmpty: 'Ответов пока нет. Они сохраняются в этом браузере между визитами.',
 };
 
-export const strings = pick({ en, ru });
-
-/** Replace {key} placeholders with values from `params`. */
-export function fmt(text, params = {}) {
-  return text.replace(/\{(\w+)\}/g, (_, k) => params[k] ?? '');
-}
+export const strings = { ...pick({ en, ru }), ...heatStrings };
 
 /** Display name of seat p: "You" against computers, otherwise the colour; computers are numbered when there are two. */
 export function playerName(game, p) {

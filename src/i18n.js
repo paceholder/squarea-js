@@ -34,3 +34,8 @@ export function plural(n, forms) {
   if (n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14)) return forms[1];
   return forms[2];
 }
+
+/** Replace {key} placeholders in `text` with values from `params`. */
+export function fmt(text, params = {}) {
+  return text.replace(/\{(\w+)\}/g, (_, k) => params[k] ?? '');
+}

@@ -15,6 +15,7 @@ const GAMES = [
   // `fill`: the game wants a definite panel height instead of sizing itself to its content
   { id: 'racing', title: pick({ en: 'Plaid Racing', ru: 'Гонки по клеточкам' }), fill: true, load: () => import('./racing/index.js') },
   { id: 'area', title: pick({ en: 'Area Duel', ru: 'Дуэль площадей' }), fill: true, load: () => import('./area/index.js') },
+  { id: 'trainer', title: pick({ en: 'Times Trainer', ru: 'Тренажёр умножения' }), fill: true, load: () => import('./trainer/index.js') },
 ];
 
 // ---- language: the button offers the other language; a reload makes every module pick it up ----

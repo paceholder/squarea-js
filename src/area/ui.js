@@ -3,8 +3,8 @@
 import { Game, MODES, MIN_CELL, boardPad, fieldLayout } from './rules.js';
 import { planBotMove } from './bot.js';
 import { fitLabel, labelText } from './label.js';
-import { HEAT_COLORS, heatColor } from './heat.js';
-import { Stats } from './stats.js';
+import { sharedStats } from './stats.js';
+import { HEAT_CSS, renderHeat } from '../heatview.js';
 import { strings, fmt, playerName, finishText } from './strings.js';
 import { randomRng } from '../rng.js';
 
@@ -92,22 +92,8 @@ const CSS = `
 .area-stats { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 10px;
   padding: 12px; overflow: auto; }
 .area-stats h2 { margin: 0; }
-.area-stats > .area-weak, .area-stats > .area-statsum { margin: 0; }
+.area-stats > .heat-weak, .area-stats > .area-statsum { margin: 0; }
 .area-stats p { margin: 0; max-width: 640px; text-align: center; }
-.area-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; font-size: 14px; }
-.area-legenditem { display: inline-flex; align-items: center; gap: 6px; }
-.area-swatch { width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(45, 52, 54, .35); }
-/* the table shrinks with the window height so it fits without scrolling on a laptop */
-.area-heat { display: grid; grid-template-columns: 0.7fr repeat(10, 1fr); gap: 3px;
-  width: min(100%, 760px, calc((100vh - 400px) * 1.36)); min-width: 300px; }
-.area-axis { display: flex; align-items: center; justify-content: center; font-weight: 800; color: #2d3436;
-  background: #dfe6e9; border-radius: 6px; font-size: clamp(11px, 2.2vw, 17px); }
-.area-cell { aspect-ratio: 1.4; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  border-radius: 6px; font-size: clamp(10px, 2vw, 17px); color: #2d3436; line-height: 1.2; }
-.area-cell b { font-size: 1.15em; }
-.area-cell span { font-size: .72em; }
-.area-unused { background: repeating-linear-gradient(45deg, #f8f9fa, #f8f9fa 5px, #eceff1 5px, #eceff1 10px); color: #9aa5ab; }
-.area-weak { font-weight: 700; }
 /* the buttons stay in view while the table scrolls on a small screen */
 .area-statbar { display: flex; gap: 10px; position: sticky; bottom: -12px; padding: 8px 12px 10px;
   background: #fdfdf6; border-radius: 10px; }
@@ -131,7 +117,7 @@ function injectCss() {
   if (document.getElementById('area-style')) return;
   const s = document.createElement('style');
   s.id = 'area-style';
-  s.textContent = CSS;
+  s.textContent = CSS + HEAT_CSS;
   document.head.appendChild(s);
 }
 
@@ -140,7 +126,7 @@ export class AreaUI {
     injectCss();
     this.container = container;
     this.rng = randomRng;
-    this.stats = new Stats();
+    this.stats = sharedStats();
     this.game = new Game({
       rng: this.rng,
       weight: (a, b) => this.stats.weight(a, b),
@@ -216,9 +202,9 @@ export class AreaUI {
       <section class="area-stats" data-view="stats">
         <h2>${s.statsTitle}</h2>
         <p>${s.statsHelp}</p>
-        <p class="area-weak"></p>
-        <div class="area-legend"></div>
-        <div class="area-heat"></div>
+        <p class="heat-weak"></p>
+        <div class="heat-legend"></div>
+        <div class="heat-table"></div>
         <p class="area-statsum"></p>
         <div class="area-statbar">
           <button type="button" class="area-btn area-statback">${s.back}</button>
@@ -330,45 +316,14 @@ export class AreaUI {
       ? fmt(strings.statsTotal, { n: right + wrong, wrong })
       : strings.statsEmpty;
 
-    const legend = this.root.querySelector('.area-legend');
-    legend.textContent = '';
-    for (const [key, label] of [['new', strings.legendNew], ['weak', strings.legendWeak],
-      ['shaky', strings.legendShaky], ['good', strings.legendGood]]) {
-      const item = el('span', 'area-legenditem');
-      const swatch = el('i', 'area-swatch');
-      swatch.style.background = HEAT_COLORS[key];
-      item.append(swatch, label);
-      legend.append(item);
-    }
-
-    // the classic 10 x 10 table with the numbers along the edges
-    const heat = this.root.querySelector('.area-heat');
-    heat.textContent = '';
-    heat.append(el('div', 'area-axis', '×'));
-    for (let c = 1; c <= 10; c++) heat.append(el('div', 'area-axis', String(c)));
-    for (let r = 1; r <= 10; r++) {
-      heat.append(el('div', 'area-axis', String(r)));
-      for (let c = 1; c <= 10; c++) {
-        const cell = el('div', 'area-cell');
-        cell.append(el('b', '', String(r * c)));
-        if (r === 1 || c === 1) { // the game never asks for a side of 1
-          cell.classList.add('area-unused');
-        } else {
-          const [ok, fail] = this.stats.get(r, c);
-          cell.style.background = heatColor(ok, fail, this.stats.isSlow(r, c));
-          cell.append(el('span', '', ok + fail ? `${ok} / ${fail}` : ' '));
-          const avg = this.stats.avgSeconds(r, c);
-          cell.title = `${r} × ${c} = ${r * c}: ${ok} right, ${fail} wrong`
-            + (avg === null ? '' : `, ${avg.toFixed(0)} s per right answer`);
-        }
-        heat.append(cell);
-      }
-    }
-
-    const weak = this.stats.weakest(3);
-    this.root.querySelector('.area-weak').textContent = weak.length
-      ? fmt(strings.weakLine, { list: weak.map(([a, b]) => `${a}×${b}`).join(', ') })
-      : strings.weakNone;
+    renderHeat({
+      stats: this.stats,
+      legend: this.root.querySelector('.heat-legend'),
+      table: this.root.querySelector('.heat-table'),
+      weakLine: this.root.querySelector('.heat-weak'),
+      text: strings,
+      fmt,
+    });
   }
 
   toMenu() {

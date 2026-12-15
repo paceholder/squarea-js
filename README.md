@@ -1,11 +1,13 @@
 # Squarea
 
-Paper-and-pencil games on a plaid sheet, in the browser. Three games, one page, no install:
+Paper-and-pencil games on a plaid sheet, in the browser. Four games, one page, no install:
 
 - **Plaid Duel**: two dots walk along the grid lines and leave trails; whoever cannot move loses.
 - **Plaid Racing**: inertia racing on a generated track, for 1–3 cars, with optional computer drivers.
 - **Area Duel**: a multiplication game. Claim rectangles of exactly the area you are asked for and take
   room away from your opponents.
+- **Times Trainer**: plain times-table drill (`7 × 8 = __`) that asks more often what you get wrong or answer
+  slowly. It shares its statistics and heat map with Area Duel.
 
 **Play online: <https://paceholder.github.io/squarea-js/>**
 
@@ -26,6 +28,8 @@ opens by itself the first time you visit each game.
 | Area Duel start menu | Plaid Racing start menu |
 | --- | --- |
 | ![Area Duel start menu](docs/screenshots/area-menu.png) | ![Plaid Racing start menu](docs/screenshots/racing-menu.png) |
+
+![Times Trainer](docs/screenshots/trainer.png)
 
 ![Rules popup](docs/screenshots/help.png)
 
@@ -104,6 +108,21 @@ squares at the end wins. A player with no room left is skipped.
   above the table. The history is erased there with **Reset statistics**, which needs a second click to
   confirm. The data stays on your device and is not shared between browsers.
 
+## Times Trainer
+
+A big line shows a product, say `7 × 8 =`; type the answer and press Enter. A right answer moves straight on.
+After a wrong answer, or **I don't know** (`Esc`), the right answer is shown until you press Enter.
+
+- **Which questions:** the same weighting as in Area Duel: products answered wrongly and products asked
+  rarely come up more often, and so do products you answer slowly (about 10 s or more). The same product is
+  never asked twice in a row, and the factors come in random order. **Tables up to** limits them to 5, 7 or 10.
+- **Top strip:** right and wrong answers, the current streak, the average time of a right answer (all for
+  this visit) and **Mastered**, how many products are green on the heat map.
+- **Shared data:** answers are written to the same record as Area Duel's (`localStorage`,
+  `squarea.area.stats`), and **Heat map** shows the same table, so practice in one game shows in the other.
+  Typed answers are timed on a shorter scale than Area Duel turns (which include walking the rectangle), so
+  the trainer's times are kept in separate fields (`dt`/`dn`) of that record; a product is slow if it is slow in either.
+
 ## Run it locally
 
 The games are plain ES modules with no build step, but browsers do not load modules from `file://`,
@@ -158,6 +177,8 @@ src/
   duel/              rules.js, ai.js, ui.js, strings.js, help.js, index.js
   racing/            track.js, layout.js, rules.js, ai.js, ui.js, strings.js, help.js, index.js
   area/              rules.js, bot.js, stats.js, heat.js, label.js, ui.js, strings.js, help.js, index.js
+  trainer/           session.js, ui.js, strings.js, help.js, index.js
+  heatview.js        heat-map table and legend, shared by Area Duel and the trainer (text: heatstrings.js)
 tests/               node --test files for the logic modules
 scripts/             screenshots.mjs
 docs/screenshots/    images used above
