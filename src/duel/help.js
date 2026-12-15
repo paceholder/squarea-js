@@ -33,4 +33,23 @@ const ru = {
     </ul>`
 };
 
-export const help = pick({ en, ru });
+const de = {
+  title: 'Karo-Duell',
+  html: `
+    <p>Zwei Punkte laufen an den Gitterlinien entlang und hinterlassen Spuren. <b>Wer als Erster keinen Schritt mehr machen kann, verliert.</b></p>
+    <ul>
+      <li>Rot beginnt. Zuerst setzt jeder Spieler einen Startpunkt auf einen beliebigen freien Gitterpunkt, danach zieht ihr abwechselnd je einen Schritt.</li>
+      <li>Ein Gitterpunkt, den schon jemand besucht hat, ist gesperrt: Spuren sind Mauern.</li>
+      <li><b>Farbregel:</b> Rot darf den roten Rand (oben und links) nicht berühren, Blau nicht den blauen (unten und rechts). Am Rand der anderen Farbe darfst du entlanggehen. Die Ecken oben rechts und unten links berühren beide Farben, deshalb kann sie niemand nutzen.</li>
+    </ul>
+    <h3>Steuerung</h3>
+    <ul>
+      <li>Klicke oder tippe auf einen Gitterpunkt neben deinem Punkt oder nutze die Pfeiltasten oder <span class="nowrap"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></span>. Auf einer Colemak-Tastatur wähle <i>W A R S</i> in der Liste <i>Tasten für Blau</i>.</li>
+      <li><i>Computer spielt Blau</i> an: Du spielst Rot gegen den Computer (Leicht, Mittel oder Schwer). Aus: Zwei Personen teilen sich den Bildschirm, Rot mit den Pfeiltasten und Blau mit den Buchstabentasten.</li>
+    </ul>`,
+};
+
+export const help = pick({ en, ru, de });
+
+/** Every language, for the tests that compare them. */
+export const translations = { en, ru, de };

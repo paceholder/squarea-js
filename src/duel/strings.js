@@ -43,8 +43,32 @@ const ru = {
   over: '{loser} не может ходить — побеждает {winner}!',
 };
 
-export const strings = pick({ en, ru });
+const de = {
+  red: 'Rot',
+  blue: 'Blau',
+  computer: 'Computer spielt Blau',
+  level: 'Stufe',
+  easy: 'Leicht',
+  medium: 'Mittel',
+  hard: 'Schwer',
+  keys: 'Tasten für Blau',
+  keysWasd: 'W A S D',
+  keysWars: 'W A R S (Colemak)',
+  newGame: 'Neues Spiel',
+  place: '{name}: Setze deinen Startpunkt (nicht auf den Rand deiner eigenen Farbe)',
+  aiPlacing: 'Blau (Computer) setzt seinen Punkt…',
+  play: '{name} ist am Zug — klicke auf einen Nachbarpunkt oder nutze {keys}',
+  keysAny: 'die Pfeiltasten oder {set}',
+  keysArrows: 'die Pfeiltasten',
+  keysSet: '{set}',
+  over: '{loser} kann nicht ziehen — {winner} gewinnt!',
+};
+
+export const strings = pick({ en, ru, de });
 
 export function t(key, params = {}) {
   return strings[key].replace(/\{(\w+)\}/g, (_, k) => params[k] ?? '');
 }
+
+/** Every language, for the tests that compare them. */
+export const translations = { en, ru, de };

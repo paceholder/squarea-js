@@ -121,7 +121,66 @@ const ru = {
   winner: 'Победитель: {name}!',
 };
 
-export const strings = { ...pick({ en, ru }), ...heatStrings };
+const de = {
+  title: 'Flächenduell',
+  tagline: 'Baue Rechtecke mit der gesuchten Fläche, erobere das Feld und blockiere deine Gegner!',
+  tables: 'Einmaleins bis {n}',
+  modes: {
+    hh: 'Mensch gegen Mensch',
+    hc: 'Mensch gegen Computer',
+    hhc: 'Mensch gegen Mensch gegen Computer',
+    hcc: 'Mensch gegen 2 Computer',
+  },
+  levelTitle: 'Stufe des Computers',
+  levels: { easy: 'Leicht', medium: 'Mittel', hard: 'Schwer' },
+  play: 'Spielen',
+  statistics: 'Mein Fortschritt: Heatmap',
+  heatBtn: 'Heatmap',
+  names: ['Rot', 'Blau', 'Grün'],
+  you: 'Du',
+  computer: 'Computer',
+  question: 'Baue ein Rechteck mit der Fläche {n}',
+  gameOver: 'Spiel vorbei',
+  steps: 'Schritte: → {x}   ↓ {y}',
+  squares: 'Felder',
+  done: 'Fertig',
+  playAgain: 'Nochmal spielen',
+  resetWalk: 'Weg zurücksetzen',
+  menu: 'Menü',
+  up: 'Hoch',
+  down: 'Runter',
+  left: 'Links',
+  right: 'Rechts',
+  boardLabel: 'Spielfeld des Flächenduells',
+  // messages
+  startHint: 'Tippe auf einen Kreis in deiner Ecke, um zu beginnen.',
+  walkHint: 'Gehe mit den Pfeiltasten oder W A S D oder tippe aufs Feld, dann drücke Fertig.',
+  startRefused: 'Du kannst nur an einem Kreis auf deiner Grenze beginnen.',
+  needStart: 'Tippe zuerst auf einen Kreis auf deiner Grenze.',
+  rejected: {
+    flat: 'Gehe sowohl zur Seite als auch nach unten: Du brauchst ein Rechteck.',
+    thin: 'Breite und Höhe müssen beide mindestens 2 sein.',
+    long: 'Zu lang: Eine Seite darf höchstens {max} sein.',
+    occupied: 'Einige Felder sind schon belegt. Wähle eine andere Stelle.',
+    detached: 'Das Rechteck muss dein Gebiet an einer Seite berühren.',
+  },
+  problems: {
+    thin: 'Zu dünn: Breite und Höhe müssen beide mindestens 2 sein',
+    long: 'Zu lang: Eine Seite darf höchstens {max} sein',
+    occupied: 'Schon belegt',
+    detached: 'Berührt dein Gebiet nicht',
+  },
+  correct: '{who}: {w}×{h} = {area}. Richtig! +{area} Felder.',
+  wrong: '{who}: {w}×{h} = {area}, gebraucht wurde aber {target} (zum Beispiel {a}×{b}). Der Zug verfällt.',
+  skipped: '{who}: kein Platz zum Wachsen, Zug übersprungen.',
+  noRoom: 'Kein Platz mehr.',
+  draw: 'Unentschieden!',
+  youWin: 'Du gewinnst!',
+  computerWins: 'Der Computer gewinnt!',
+  winner: 'Sieger: {name}!',
+};
+
+export const strings = { ...pick({ en, ru, de }), ...heatStrings };
 
 /** Display name of seat p: "You" against computers, otherwise the colour; computers are numbered when there are two. */
 export function playerName(game, p) {
@@ -145,3 +204,6 @@ export function outcomeText(game) {
 export function finishText(game) {
   return `${strings.noRoom} ${outcomeText(game)} (${game.counts().join(' : ')})`;
 }
+
+/** Every language, for the tests that compare them. */
+export const translations = { en, ru, de };

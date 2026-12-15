@@ -40,5 +40,27 @@ const ru = {
   answerLabel: 'Твой ответ',
 };
 
-export const strings = { ...pick({ en, ru }), ...heatStrings };
+const de = {
+  right: 'Richtig',
+  wrong: 'Falsch',
+  streak: 'Serie',
+  avg: 'Ø Zeit',
+  mastered: 'Gelernt',
+  seconds: '{s} s',
+  tables: 'Einmaleins bis {n}',
+  heatBtn: 'Heatmap',
+  skip: 'Weiß ich nicht',
+  next: 'Weiter',
+  hint: 'Tippe die Antwort ein und drücke Enter',
+  okMsg: '✓ Richtig! {s} s',
+  okSlow: '✓ Richtig, aber langsam: {s} s. Versuche, schneller zu sein.',
+  wrongMsg: '✗ Leider falsch: Du hast {typed} eingegeben. Drücke Enter, um weiterzumachen.',
+  skipMsg: 'Das ist {p}. Drücke Enter, um weiterzumachen.',
+  answerLabel: 'Deine Antwort',
+};
+
+export const strings = { ...pick({ en, ru, de }), ...heatStrings };
 export { fmt } from '../i18n.js';
+
+/** Every language, for the tests that compare them. */
+export const translations = { en, ru, de };

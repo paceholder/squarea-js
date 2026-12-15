@@ -3,6 +3,7 @@
 import { sharedStats } from '../area/stats.js';
 import { HEAT_CSS, injectHeatCss, renderHeat } from '../heatview.js';
 import { Session, TABLES, nextQuestion, mastered, isSlowAnswer } from './session.js';
+import { decimal } from '../i18n.js';
 import { strings as s, fmt } from './strings.js';
 
 const MAX_KEY = 'squarea.trainer.max';
@@ -210,7 +211,7 @@ export class TrainerUI {
     if (Number(typed) === a * b) {
       this.stats.record(this.q, true, secs, true);
       this.session.answer(true, secs);
-      const t = secs.toFixed(1);
+      const t = decimal(secs);
       this.refreshFigures();
       this.setMsg(fmt(isSlowAnswer(secs) ? s.okSlow : s.okMsg, { s: t }), 'good');
       this.ask();
@@ -251,7 +252,7 @@ export class TrainerUI {
       right: ss.right,
       wrong: ss.wrong,
       streak: ss.streak,
-      avg: avg === null ? '–' : fmt(s.seconds, { s: avg.toFixed(1) }),
+      avg: avg === null ? '–' : fmt(s.seconds, { s: decimal(avg) }),
       mastered: `${good} / ${total}`,
     };
     for (const [k, v] of Object.entries(vals)) this.root.querySelector(`.tr-fig[data-k="${k}"] b`).textContent = String(v);

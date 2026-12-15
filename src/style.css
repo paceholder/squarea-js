@@ -21,9 +21,9 @@ body {
 .help-btn { width: 36px; height: 36px; padding: 0; border-radius: 50%; font-size: 20px; font-weight: 700;
   line-height: 1; color: var(--ink); background: #fff; border: 2px solid #b2bec3; }
 .help-btn:hover { border-color: var(--accent); }
-.lang-btn { height: 36px; min-width: 44px; padding: 0 10px; border-radius: 18px; font-size: 14px; font-weight: 700; letter-spacing: .5px; }
-.lang-btn:hover { border-color: var(--accent); }
-.lang-btn:focus-visible { outline: 3px solid #fdcb6e; outline-offset: 2px; }
+.lang-select { height: 36px; padding: 0 8px; border-radius: 18px; font-size: 14px; font-weight: 700; letter-spacing: .5px; cursor: pointer; }
+.lang-select:hover { border-color: var(--accent); }
+.lang-select:focus-visible { outline: 3px solid #fdcb6e; outline-offset: 2px; }
 .help-btn:focus-visible, dialog button:focus-visible { outline: 3px solid #fdcb6e; outline-offset: 2px; }
 #stage { padding: 18px 12px 40px; }
 .panel[hidden] { display: none; }

@@ -1,6 +1,7 @@
 // The multiplication heat map (legend, 10 x 10 table, weakest products), shared by Area Duel and the
 // trainer so both show the same data the same way. DOM only; the data comes from a Stats object.
 import { HEAT_COLORS, heatColor } from './area/heat.js';
+import { decimal } from './i18n.js';
 
 export const HEAT_CSS = `
 .heat-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; font-size: 14px; }
@@ -67,8 +68,8 @@ export function renderHeat({ stats, legend, table, weakLine, text, fmt }) {
         cell.append(el('span', '', ok + fail ? `${ok} / ${fail}` : ' '));
         const turn = stats.avgSeconds(r, c), drill = stats.avgDrillSeconds(r, c);
         cell.title = fmt(text.tipCounts, { r, c, p: r * c, ok, fail })
-          + (turn === null ? '' : fmt(text.tipTurn, { s: turn.toFixed(0) }))
-          + (drill === null ? '' : fmt(text.tipDrill, { s: drill.toFixed(1) }));
+          + (turn === null ? '' : fmt(text.tipTurn, { s: decimal(turn, 0) }))
+          + (drill === null ? '' : fmt(text.tipDrill, { s: decimal(drill, 1) }));
       }
       table.append(cell);
     }

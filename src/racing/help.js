@@ -33,4 +33,23 @@ const ru = {
     </ul>`
 };
 
-export const help = pick({ en, ru });
+const de = {
+  title: 'Karo-Rennen',
+  html: `
+    <p>Fahre ein Rennen auf einer zufällig erzeugten Strecke. <b>Das erste Auto über der Ziellinie gewinnt.</b></p>
+    <ul>
+      <li>In jedem Zug wählst du eine neue Richtung (geradeaus oder 45&deg; zu einer Seite) und ein neues Tempo (eins weniger, gleich oder eins mehr, von 1 bis 10). Das Auto fährt dann so viele Felder geradeaus. Die Kreise zeigen alle Züge, die du machen kannst.</li>
+      <li>Berührst du eine Wand, verunglückst du: Das Auto kommt mit Tempo 1 zurück auf die Strecke, und ein rotes &times; markiert die Stelle.</li>
+      <li>Ein Auto darf weder durch ein anderes Auto noch auf dessen Feld fahren.</li>
+    </ul>
+    <h3>Spieler</h3>
+    <ul>
+      <li><b>1</b> ist ein Zeitfahren. Bei <b>2</b> oder <b>3</b> Autos ist Rot immer ein Mensch; die anderen Autos sind Menschen, die sich den Bildschirm teilen, oder Computer (Leicht, Mittel oder Schwer; sie unterscheiden sich darin, wie weit sie vorausplanen, wie schnell sie zu fahren wagen und wie oft sie sich verschätzen).</li>
+      <li>Klicke auf einen Kreis, um zu ziehen. Auf einem Touchscreen zeigt das erste Tippen den Zug als Vorschau, das zweite führt ihn aus. <i>Neue Strecke</i> erzeugt eine andere Strecke.</li>
+    </ul>`,
+};
+
+export const help = pick({ en, ru, de });
+
+/** Every language, for the tests that compare them. */
+export const translations = { en, ru, de };

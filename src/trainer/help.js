@@ -37,4 +37,25 @@ const ru = {
     </ul>`,
 };
 
-export const help = pick({ en, ru });
+const de = {
+  title: 'Einmaleins-Trainer',
+  html: `
+    <p>Ganz normales Üben des Einmaleins: Die große Zeile zeigt eine Aufgabe wie <b>7 &times; 8 =</b>, und du tippst die Antwort ein.</p>
+    <ul>
+      <li>Tippe die Zahl und drücke <kbd>Enter</kbd>. Nach einer richtigen Antwort geht es sofort mit der nächsten Aufgabe weiter.</li>
+      <li>Nach einer falschen Antwort oder nach <b>Weiß ich nicht</b> wird die richtige Antwort angezeigt. Drücke <kbd>Enter</kbd>, um weiterzumachen.</li>
+      <li>Die Aufgaben sind nicht zufällig: Aufgaben, die du falsch beantwortet hast, bei denen du langsam bist (etwa 10 Sekunden oder mehr) und die du selten gesehen hast, kommen häufiger dran.</li>
+      <li>Die Zahlen oben gelten für diesen Besuch: richtige und falsche Antworten, die aktuelle Serie und die Durchschnittszeit einer richtigen Antwort. <b>Gelernt</b> zählt die Aufgaben, die in der Heatmap grün sind.</li>
+    </ul>
+    <h3>Steuerung</h3>
+    <ul>
+      <li><kbd>Enter</kbd> prüft die Antwort und geht nach einem Fehler weiter. <kbd>Esc</kbd> bedeutet <b>Weiß ich nicht</b>.</li>
+      <li><b>Einmaleins bis</b> beschränkt die Faktoren auf 5, 7 oder 10.</li>
+      <li><b>Heatmap</b> zeigt alle Aufgaben des 10 &times; 10-Einmaleins: Grün ist gut, Gelb ist auf gutem Weg oder langsam, Rot ist eine Schwachstelle. Es sind dieselben Daten wie im Flächenduell: Was du hier übst, siehst du dort, und umgekehrt.</li>
+    </ul>`,
+};
+
+export const help = pick({ en, ru, de });
+
+/** Every language, for the tests that compare them. */
+export const translations = { en, ru, de };

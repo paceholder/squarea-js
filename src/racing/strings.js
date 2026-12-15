@@ -61,7 +61,36 @@ const ru = {
   canvasLabel: 'Гоночная трасса на клетчатой бумаге',
 };
 
-export const strings = pick({ en, ru });
+const de = {
+  title: 'KARO-RENNEN',
+  howMany: 'Wie viele Spieler?',
+  timeTrial: 'Zeitfahren',
+  others: 'Weitere Spieler:',
+  human: 'Mensch',
+  computer: 'Computer',
+  levels: { Easy: 'Leicht', Medium: 'Mittel', Hard: 'Schwer' },
+  start: 'START',
+  newTrack: 'Neue Strecke',
+  menu: 'Menü',
+  hint: 'Wähle eine Richtung (geradeaus oder 45° abweichend) und ein Tempo (−1, 0 oder +1): Die Kreise zeigen '
+    + 'deine möglichen Züge. Berühre die Wand nicht und überquere als Erster die Ziellinie!',
+  names: ['Rot', 'Blau', 'Grün'],
+  nameWithPc: '{name} (PC: {level})',
+  turnOf: '{name} ist dran — Tempo {speed}',
+  toSpeed: '  →  Tempo {speed}',
+  crashMark: ' (UNFALL)',
+  wins: '{name} gewinnt in {turns} {turnWord}!',
+  blocked: '{name} ist blockiert und setzt aus.',
+  crashed: '{name} hat die Wand berührt!',
+  statsItem: '{name}: {turns} {turnWord}, {crashes} {crashWord}',
+  turnWord: ['Zug', 'Züge'],
+  crashWord: ['Unfall', 'Unfälle'],
+  startLabel: 'START',
+  finishLabel: 'ZIEL',
+  canvasLabel: 'Rennstrecke auf Karopapier',
+};
+
+export const strings = pick({ en, ru, de });
 
 /** Replace {key} placeholders with values from `params`. */
 export function fmt(text, params = {}) {
@@ -69,3 +98,6 @@ export function fmt(text, params = {}) {
 }
 
 export { plural } from '../i18n.js';
+
+/** Every language, for the tests that compare them. */
+export const translations = { en, ru, de };

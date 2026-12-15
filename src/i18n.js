@@ -1,7 +1,7 @@
-// Interface language: English (default) or Russian. The choice is kept in localStorage and read once
+// Interface language: English (default), Russian or German. The choice is kept in localStorage and read once
 // when the modules load, so switching reloads the page (the tab in the URL hash survives). No DOM access.
 export const LANG_KEY = 'squarea.lang';
-export const LANGS = ['en', 'ru'];
+export const LANGS = ['en', 'ru', 'de'];
 
 function storedLang() {
   try {
@@ -25,7 +25,7 @@ export function saveLang(l) {
 }
 
 /**
- * Word form for the count n. Two forms [one, many] follow the English rule; three forms
+ * Word form for the count n. Two forms [one, many] follow the English rule (also German); three forms
  * [one, few, many] follow the Russian rule: 1 ход, 2 хода, 5 ходов, 11 ходов, 21 ход.
  */
 export function plural(n, forms) {
@@ -38,4 +38,9 @@ export function plural(n, forms) {
 /** Replace {key} placeholders in `text` with values from `params`. */
 export function fmt(text, params = {}) {
   return text.replace(/\{(\w+)\}/g, (_, k) => params[k] ?? '');
+}
+
+/** A number with `digits` decimals in the current language's style: 2.4 in English, 2,4 in Russian and German. */
+export function decimal(x, digits = 1) {
+  return x.toLocaleString(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }

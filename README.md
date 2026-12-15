@@ -11,8 +11,8 @@ Paper-and-pencil games on a plaid sheet, in the browser. Four games, one page, n
 
 **Play online: <https://paceholder.github.io/squarea-js/>**
 
-The **EN / RU** button in the top right corner switches the interface language (the choice is remembered in
-this browser; English is the default).
+The **EN / RU / DE** selector in the top right corner switches the interface language between English,
+Russian and German (the choice is remembered in this browser; English is the default).
 
 Press **?** in the top right corner for the rules and controls of the current game. The same popup
 opens by itself the first time you visit each game.
@@ -172,7 +172,7 @@ index.html           page shell: tabs, help button and dialog
 src/
   main.js            tab shell: lazy-loads games, pauses the hidden one, shows the help dialog
   rng.js             seedable random numbers
-  i18n.js            interface language (EN/RU) and plural forms
+  i18n.js            interface language (EN/RU/DE), plural forms and number formatting
   style.css          plaid paper styling
   duel/              rules.js, ai.js, ui.js, strings.js, help.js, index.js
   racing/            track.js, layout.js, rules.js, ai.js, ui.js, strings.js, help.js, index.js
@@ -185,7 +185,8 @@ docs/screenshots/    images used above
 serve.py             tiny local web server (Python 3, no dependencies)
 ```
 
-Every `strings.js` and `help.js` holds an `en` and a `ru` version and exports the current one.
+Every `strings.js` and `help.js` holds an `en`, a `ru` and a `de` version and exports the current one
+(`tests/translations.test.js` checks that all three have the same keys and placeholders).
 Each game module exports `mount(container)`, which returns `{ activate, deactivate }`, and `help`, an
 object `{ title, html }` for the help dialog. The shell calls `deactivate()` when the tab is hidden, so
 a game cancels its timers and stops reacting to the keyboard. To add a game, put a module with that

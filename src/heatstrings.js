@@ -39,4 +39,26 @@ const ru = {
   statsEmpty: 'Ответов пока нет. Они сохраняются в этом браузере между визитами.',
 };
 
-export const heatStrings = pick({ en, ru });
+const de = {
+  statsTitle: 'Dein Einmaleins',
+  statsHelp: 'Jedes Feld ist ein Produkt mit seinen richtigen / falschen Antworten. Schwachstellen und selten gefragte Produkte kommen häufiger dran. Zeile und Spalte 1 werden nie gefragt.',
+  legendNew: 'Noch nicht gefragt',
+  legendWeak: 'Schwachstelle',
+  legendShaky: 'Auf gutem Weg',
+  legendGood: 'Gut',
+  tipCounts: '{r} × {c} = {p}: {ok} richtig, {fail} falsch',
+  tipTurn: ', {s} s pro richtiger Antwort im Flächenduell',
+  tipDrill: ', {s} s pro richtiger Antwort im Trainer',
+  weakLine: 'Kommt häufiger dran: {list}',
+  weakNone: 'Noch keine Schwachstellen. Übe weiter, dann erscheinen sie hier.',
+  back: 'Zurück',
+  resetStats: 'Statistik zurücksetzen',
+  resetConfirm: 'Wirklich alles löschen? Noch einmal klicken',
+  statsTotal: '{n} Antworten gespeichert, davon {wrong} falsch. Im Browser gespeichert.',
+  statsEmpty: 'Noch keine Antworten gespeichert. Sie bleiben zwischen Besuchen im Browser erhalten.',
+};
+
+export const heatStrings = pick({ en, ru, de });
+
+/** Every language, for the tests that compare them. */
+export const translations = { en, ru, de };

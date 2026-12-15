@@ -39,4 +39,26 @@ const ru = {
     </ul>`,
 };
 
-export const help = pick({ en, ru });
+const de = {
+  title: 'Flächenduell',
+  html: `
+    <p>Ein Multiplikationsspiel auf Karopapier. In jedem Zug wird dir eine <b>Fläche</b> genannt, zum Beispiel 12, und du baust ein Rechteck mit genau dieser Fläche. <b>Es gewinnt, wer am Ende die meisten Felder hat.</b></p>
+    <ul>
+      <li>Jeder Spieler beginnt in einer Ecke des Blatts. Dein Start sind zwei kurze Linien an den Wänden (in deiner Farbe), und die Kreise zeigen, wo du losgehen darfst.</li>
+      <li>Tippe auf einen Kreis und gehe los: zuerst zur Seite, dann nach oben oder unten. Das umschlossene Rechteck ist <i>Breite &times; Höhe</i>, also 3&times;4 = 12.</li>
+      <li>Das Rechteck muss dein Gebiet (oder deine Startlinien) an einer Seite berühren und auf freien Feldern liegen, und beide Seiten müssen mindestens 2 und höchstens so groß wie das gewählte Einmaleins sein. Ein nicht erlaubter Weg wird grau schraffiert gezeichnet, und das Feld rechts nennt den Grund.</li>
+      <li>Drücke <b>Fertig</b>. Stimmt die Fläche, gehören dir die Felder. Stimmt sie nicht, ist der nächste Spieler dran.</li>
+      <li>Rechtecke nehmen allen anderen Platz weg: Blockiere deine Gegner! Wer nirgends mehr wachsen kann, wird übersprungen, und das Spiel endet, wenn niemand mehr ziehen kann.</li>
+    </ul>
+    <h3>Steuerung</h3>
+    <ul>
+      <li>Tippe oder klicke auf einen Kreis, um zu beginnen. Dann tippe aufs Feld, ziehe, nutze die Pfeil-Schaltflächen oder drücke die Pfeiltasten oder <span class="nowrap"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></span>, um das Ende deines Wegs zu verschieben.</li>
+      <li><kbd>Enter</kbd> oder <b>Fertig</b> bestätigt; <kbd>Esc</kbd>, <kbd>Backspace</kbd> oder <b>Weg zurücksetzen</b> beginnt den Weg von vorn.</li>
+      <li>Wähle im Menü Menschen und Computer. Computer gibt es in Leicht, Mittel und Schwer: Die stärkeren blockieren dich besser und patzen seltener. Die <b>Heatmap</b> zeigt, welche Produkte du falsch oder langsam beantwortest; sie werden häufiger gefragt.</li>
+    </ul>`,
+};
+
+export const help = pick({ en, ru, de });
+
+/** Every language, for the tests that compare them. */
+export const translations = { en, ru, de };

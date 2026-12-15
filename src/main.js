@@ -1,32 +1,35 @@
 // Page shell: a tab per game, lazy-loaded; only the visible game runs.
 // A help dialog shows the rules of the current game, once automatically on the first visit.
 
-import { lang, pick, saveLang } from './i18n.js';
+import { lang, pick, saveLang, LANGS } from './i18n.js';
 
 const UI = pick({
   en: { rules: 'rules and controls', rulesBtn: 'Rules and controls', source: 'Source code:', ok: 'Got it', failed: 'This game failed to load.',
-    switchTo: 'Русский', page: 'Squarea — games on plaid paper' },
+    langLabel: 'Language', page: 'Squarea — games on plaid paper' },
   ru: { rules: 'правила и управление', rulesBtn: 'Правила и управление', source: 'Исходный код:', ok: 'Понятно', failed: 'Не удалось загрузить игру.',
-    switchTo: 'English', page: 'Squarea — игры на клетчатой бумаге' },
+    langLabel: 'Язык', page: 'Squarea — игры на клетчатой бумаге' },
+  de: { rules: 'Regeln und Steuerung', rulesBtn: 'Regeln und Steuerung', source: 'Quellcode:', ok: 'Verstanden', failed: 'Dieses Spiel konnte nicht geladen werden.',
+    langLabel: 'Sprache', page: 'Squarea — Spiele auf Karopapier' },
 });
 
 const GAMES = [
-  { id: 'duel', title: pick({ en: 'Plaid Duel', ru: 'Дуэль на клетках' }), load: () => import('./duel/index.js') },
+  { id: 'duel', title: pick({ en: 'Plaid Duel', ru: 'Дуэль на клетках', de: 'Karo-Duell' }), load: () => import('./duel/index.js') },
   // `fill`: the game wants a definite panel height instead of sizing itself to its content
-  { id: 'racing', title: pick({ en: 'Plaid Racing', ru: 'Гонки по клеточкам' }), fill: true, load: () => import('./racing/index.js') },
-  { id: 'area', title: pick({ en: 'Area Duel', ru: 'Дуэль площадей' }), fill: true, load: () => import('./area/index.js') },
-  { id: 'trainer', title: pick({ en: 'Times Trainer', ru: 'Тренажёр умножения' }), fill: true, load: () => import('./trainer/index.js') },
+  { id: 'racing', title: pick({ en: 'Plaid Racing', ru: 'Гонки по клеточкам', de: 'Karo-Rennen' }), fill: true, load: () => import('./racing/index.js') },
+  { id: 'area', title: pick({ en: 'Area Duel', ru: 'Дуэль площадей', de: 'Flächenduell' }), fill: true, load: () => import('./area/index.js') },
+  { id: 'trainer', title: pick({ en: 'Times Trainer', ru: 'Тренажёр умножения', de: 'Einmaleins-Trainer' }), fill: true, load: () => import('./trainer/index.js') },
 ];
 
-// ---- language: the button offers the other language; a reload makes every module pick it up ----
+// ---- language: a reload makes every module pick up the new choice ----
 document.documentElement.lang = lang;
 document.title = UI.page;
-const langBtn = document.getElementById('lang-btn');
-const other = lang === 'en' ? 'ru' : 'en';
-langBtn.textContent = other.toUpperCase();
-langBtn.title = UI.switchTo;
-langBtn.setAttribute('aria-label', UI.switchTo);
-langBtn.addEventListener('click', () => { saveLang(other); location.reload(); });
+const langSelect = document.getElementById('lang-select');
+langSelect.value = lang;
+langSelect.title = UI.langLabel;
+langSelect.setAttribute('aria-label', UI.langLabel);
+langSelect.addEventListener('change', () => {
+  if (LANGS.includes(langSelect.value)) { saveLang(langSelect.value); location.reload(); }
+});
 const helpBtn = document.getElementById('help-btn');
 helpBtn.title = helpBtn.ariaLabel = UI.rulesBtn;
 document.querySelector('#help .about span').textContent = UI.source;
