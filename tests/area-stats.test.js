@@ -182,8 +182,8 @@ test('timing is optional, capped, persisted, and ignored for wrong answers', () 
 
 test('trainer times are kept apart from Area Duel turn times and use a shorter scale', () => {
   const s = new Stats(memoryStorage());
-  for (let i = 0; i < 4; i++) s.record([6, 7], true, 12, true); // 12 s is slow for a typed answer
-  assert.equal(s.avgDrillSeconds(6, 7), 12);
+  for (let i = 0; i < 4; i++) s.record([6, 7], true, 18, true); // 18 s is slow for a typed answer
+  assert.equal(s.avgDrillSeconds(6, 7), 18);
   assert.equal(s.avgSeconds(6, 7), null, 'the turn average is untouched');
   assert.equal(s.turnSlowness(6, 7), 0);
   assert.equal(s.drillSlowness(6, 7), 1);

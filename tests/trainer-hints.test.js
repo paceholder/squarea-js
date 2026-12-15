@@ -43,7 +43,7 @@ test('every hint key has a sentence in every language, with all its numbers fill
 });
 
 test('the hint appears after a few seconds', () => {
-  assert.ok(HINT_AFTER_SECONDS >= 3 && HINT_AFTER_SECONDS <= 4);
+  assert.ok(HINT_AFTER_SECONDS >= 7 && HINT_AFTER_SECONDS <= 10);
 });
 
 test('a hinted right answer counts but stays out of the average time', () => {

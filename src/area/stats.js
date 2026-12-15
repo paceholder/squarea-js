@@ -9,7 +9,7 @@ export const FAST_SECONDS = 8;
 export const SLOW_SECONDS = 30;
 // The trainer times a typed answer only (no walking), so it has its own, much shorter scale.
 export const DRILL_FAST_SECONDS = 3;
-export const DRILL_SLOW_SECONDS = 10;
+export const DRILL_SLOW_SECONDS = 15;
 const MAX_SECONDS = 60;
 const SLOW_BOOST = 1.5; // the most a slow product adds to its weight: a nudge, not a rule
 const DRILL_SLOW_BOOST = 3; // in the trainer, speed is the point, so slowness counts for more

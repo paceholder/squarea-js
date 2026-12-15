@@ -34,7 +34,7 @@ test('wrong and slow products are asked far more often than fast, well-known one
   for (const p of Stats.pairs(6)) for (let i = 0; i < 6; i++) s.record(p, true, 1.5, true); // all known and fast
   for (let i = 0; i < 3; i++) s.record([4, 6], false, null, true);                          // a mistake
   s.record([6, 6], true, 1.5, true);
-  for (let i = 0; i < 6; i++) s.record([5, 6], true, 14, true);                             // right but slow
+  for (let i = 0; i < 6; i++) s.record([5, 6], true, 20, true);                             // right but slow
   const rng = mulberry32(3);
   const count = {};
   for (let i = 0; i < 4000; i++) {
@@ -66,5 +66,5 @@ test('the session tallies answers, the streak and the average time of right answ
 });
 
 test('an answer is slow from the trainer threshold on', () => {
-  assert.ok(!isSlowAnswer(5) && isSlowAnswer(10));
+  assert.ok(!isSlowAnswer(8) && isSlowAnswer(15));
 });

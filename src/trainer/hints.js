@@ -2,7 +2,7 @@
 // Most hints are arithmetic and read the same in every language; a few spoken rhythms belong to one language.
 
 /** Seconds of thinking after which the hint appears. */
-export const HINT_AFTER_SECONDS = 4;
+export const HINT_AFTER_SECONDS = 8;
 
 /** Spoken-table rhythms that only work in one language, keyed by the product "a×b" with a <= b. */
 export const MNEMONICS = {
