@@ -3,7 +3,8 @@
 import { sharedStats } from '../area/stats.js';
 import { HEAT_CSS, injectHeatCss, renderHeat } from '../heatview.js';
 import { Session, TABLES, nextQuestion, mastered, isSlowAnswer } from './session.js';
-import { decimal } from '../i18n.js';
+import { decimal, lang } from '../i18n.js';
+import { HINT_AFTER_SECONDS, hintFor } from './hints.js';
 import { strings as s, fmt } from './strings.js';
 
 const MAX_KEY = 'squarea.trainer.max';
@@ -84,6 +85,8 @@ export class TrainerUI {
     this.view = 'quiz';
     this.t0 = 0;          // when the question appeared (ms), moved forward by any pause
     this.pausedAt = null;
+    this.hinted = false;  // the hint was shown for the current question
+    this.hintTimer = null;
     this.active = false;
     this.resetArmed = false;
     this.onKey = (e) => this.handleKey(e);
@@ -166,13 +169,31 @@ export class TrainerUI {
   // ---------- clock: only time spent looking at the question counts ----------
   pauseClock() {
     if (this.pausedAt === null) this.pausedAt = performance.now();
+    clearTimeout(this.hintTimer);
   }
 
   resumeClock() {
     if (this.pausedAt !== null && this.view === 'quiz') {
       this.t0 += performance.now() - this.pausedAt;
       this.pausedAt = null;
+      this.scheduleHint();
     }
+  }
+
+  /** Show the hint once the question has been looked at for HINT_AFTER_SECONDS (time paused away does not count). */
+  scheduleHint() {
+    clearTimeout(this.hintTimer);
+    if (this.phase !== 'ask' || this.hinted || this.pausedAt !== null) return;
+    const wait = Math.max(0, HINT_AFTER_SECONDS - this.elapsed()) * 1000;
+    this.hintTimer = setTimeout(() => this.showHint(), wait);
+  }
+
+  showHint() {
+    if (this.phase !== 'ask' || this.hinted || !this.active) return;
+    const h = hintFor(...this.q, lang);
+    if (!h) return;
+    this.hinted = true;
+    this.setMsg(fmt(s.hintMsg, { h: h.text ?? fmt(s.hints[h.key], h.p) }), '');
   }
 
   // ---------- quiz ----------
@@ -190,7 +211,9 @@ export class TrainerUI {
     this.nextBtn.classList.add('tr-hidden');
     if (!this.msg.textContent) this.setMsg(s.hint, '');
     this.t0 = performance.now();
+    this.hinted = false;
     this.pausedAt = this.view === 'quiz' && this.active ? null : performance.now();
+    this.scheduleHint();
     this.focusInput();
   }
 
@@ -209,11 +232,12 @@ export class TrainerUI {
     const typed = this.input.value;
     const [a, b] = this.q;
     if (Number(typed) === a * b) {
-      this.stats.record(this.q, true, secs, true);
-      this.session.answer(true, secs);
+      const hinted = this.hinted; // a hinted answer is right but untimed: it must not look fast on the heat map
+      this.stats.record(this.q, true, hinted ? null : secs, true);
+      this.session.answer(true, secs, hinted);
       const t = decimal(secs);
       this.refreshFigures();
-      this.setMsg(fmt(isSlowAnswer(secs) ? s.okSlow : s.okMsg, { s: t }), 'good');
+      this.setMsg(hinted ? s.okHinted : fmt(isSlowAnswer(secs) ? s.okSlow : s.okMsg, { s: t }), 'good');
       this.ask();
       this.task.classList.remove('tr-flash');
       void this.task.offsetWidth; // restart the animation
@@ -229,6 +253,7 @@ export class TrainerUI {
 
   /** A wrong answer (or "I don't know"): record it and show the right one until Enter. */
   miss(text) {
+    clearTimeout(this.hintTimer);
     this.stats.record(this.q, false, null, true);
     this.session.answer(false, 0);
     this.refreshFigures();

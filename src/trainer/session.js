@@ -33,14 +33,18 @@ export class Session {
     this.wrong = 0;
     this.streak = 0;
     this.rightSeconds = 0;
+    this.timed = 0; // right answers given without a hint
   }
 
-  /** `seconds` is how long the answer took; it only counts towards the average when right. */
-  answer(ok, seconds) {
+  /** `seconds` is how long the answer took; it only counts towards the average when right and given without a hint. */
+  answer(ok, seconds, hinted = false) {
     if (ok) {
       this.right += 1;
       this.streak += 1;
-      this.rightSeconds += seconds;
+      if (!hinted) {
+        this.rightSeconds += seconds;
+        this.timed += 1;
+      }
     } else {
       this.wrong += 1;
       this.streak = 0;
@@ -49,6 +53,6 @@ export class Session {
 
   /** Average seconds per right answer, or null before the first one. */
   avgSeconds() {
-    return this.right ? this.rightSeconds / this.right : null;
+    return this.timed ? this.rightSeconds / this.timed : null;
   }
 }

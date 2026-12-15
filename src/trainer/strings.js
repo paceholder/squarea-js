@@ -19,6 +19,15 @@ const en = {
   wrongMsg: '✗ Not quite: you typed {typed}. Press Enter to continue.',
   skipMsg: 'That one is {p}. Press Enter to continue.',
   answerLabel: 'Your answer',
+  hintMsg: 'Hint: {h}',
+  hints: {
+    run: 'Count 5, 6, 7, 8: that is 56 = 7 × 8.',
+    nine: 'Take {lo} × 10 = {ten}, then subtract {lo}.',
+    fiveEven: 'Half of {hi} is {half}. Then add a 0.',
+    fiveOdd: '{hi} × 10 = {ten}. Take half of it.',
+    split: '{lo} × 5 = {part}. Then add {lo} × {r}.',
+  },
+  okHinted: '✓ Right, with a hint. It will come back soon.',
 };
 
 const ru = {
@@ -38,6 +47,15 @@ const ru = {
   wrongMsg: '✗ Неверно: ты ввёл {typed}. Нажми Enter, чтобы продолжить.',
   skipMsg: 'Правильный ответ: {p}. Нажми Enter, чтобы продолжить.',
   answerLabel: 'Твой ответ',
+  hintMsg: 'Подсказка: {h}',
+  hints: {
+    run: 'Посчитай 5, 6, 7, 8: это 56 = 7 × 8.',
+    nine: 'Возьми {lo} × 10 = {ten} и вычти {lo}.',
+    fiveEven: 'Половина от {hi} — это {half}. Допиши 0.',
+    fiveOdd: '{hi} × 10 = {ten}. Возьми половину.',
+    split: '{lo} × 5 = {part}. Потом прибавь {lo} × {r}.',
+  },
+  okHinted: '✓ Верно, но с подсказкой. Этот пример скоро повторится.',
 };
 
 const de = {
@@ -57,6 +75,15 @@ const de = {
   wrongMsg: '✗ Leider falsch: Du hast {typed} eingegeben. Drücke Enter, um weiterzumachen.',
   skipMsg: 'Das ist {p}. Drücke Enter, um weiterzumachen.',
   answerLabel: 'Deine Antwort',
+  hintMsg: 'Tipp: {h}',
+  hints: {
+    run: 'Zähle 5, 6, 7, 8: das ist 56 = 7 × 8.',
+    nine: 'Nimm {lo} × 10 = {ten} und ziehe {lo} ab.',
+    fiveEven: 'Die Hälfte von {hi} ist {half}. Hänge eine 0 an.',
+    fiveOdd: '{hi} × 10 = {ten}. Nimm die Hälfte.',
+    split: '{lo} × 5 = {part}. Dann addiere {lo} × {r}.',
+  },
+  okHinted: '✓ Richtig, aber mit Tipp. Die Aufgabe kommt bald wieder.',
 };
 
 export const strings = { ...pick({ en, ru, de }), ...heatStrings };
