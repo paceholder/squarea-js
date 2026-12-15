@@ -8,6 +8,7 @@ import { HINT_AFTER_SECONDS, hintFor } from './hints.js';
 import { strings as s, fmt } from './strings.js';
 
 const MAX_KEY = 'squarea.trainer.max';
+const ACCEPT_DELAY_MS = 400; // how long a complete right answer stays on screen before it is accepted
 
 const CSS = `
 .tr-root { box-sizing: border-box; height: 100%; min-height: 460px; display: flex; flex-direction: column; gap: 12px;
@@ -47,6 +48,10 @@ const CSS = `
 .tr-msg.tr-bad { color: #c0392b; }
 .tr-actions { display: flex; gap: 10px; }
 .tr-actions .tr-btn { min-width: 130px; height: 46px; font-size: 17px; }
+.tr-actions .tr-ok { color: #fff; background: #00a86b; border-color: #008a58; font-weight: 700; }
+.tr-bigpause { width: min(100%, 420px); height: 64px; font-size: 22px; font-weight: 700; }
+.tr-paused { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 12px; }
+.tr-paused h2 { margin: 0; font-size: clamp(32px, 8vw, 64px); }
 .tr-next { color: #fff; background: #0984e3; border-color: #0768b5; font-weight: 700; }
 
 .tr-stats { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px; overflow: auto; }
@@ -117,8 +122,14 @@ export class TrainerUI {
         <p class="tr-msg" aria-live="polite"></p>
         <div class="tr-actions">
           <button type="button" class="tr-btn tr-skip">${s.skip}</button>
+          <button type="button" class="tr-btn tr-ok">${s.enter}</button>
           <button type="button" class="tr-btn tr-next tr-hidden">${s.next}</button>
         </div>
+        <button type="button" class="tr-btn tr-bigpause">⏸ ${s.pause}</button>
+      </section>
+      <section class="tr-paused tr-hidden" data-view="pause">
+        <h2>${s.paused}</h2>
+        <button type="button" class="tr-btn tr-next tr-bigpause tr-resume">▶ ${s.resume}</button>
       </section>
       <section class="tr-stats tr-hidden" data-view="stats">
         <h2>${s.statsTitle}</h2>
@@ -139,9 +150,23 @@ export class TrainerUI {
     this.task = $('.tr-task');
     this.msg = $('.tr-msg');
     this.skipBtn = $('.tr-skip');
-    this.nextBtn = $('.tr-next');
+    this.nextBtn = $('.tr-quiz .tr-next');
+    this.okBtn = $('.tr-ok');
 
-    this.input.addEventListener('input', () => { this.input.value = this.input.value.replace(/\D/g, ''); });
+    this.input.addEventListener('input', () => {
+      this.input.value = this.input.value.replace(/\D/g, '');
+      // a right answer is accepted as soon as it is complete; a wrong one waits for Enter
+      clearTimeout(this.acceptTimer);
+      if (this.phase === 'ask' && this.input.value !== '' && Number(this.input.value) === this.q[0] * this.q[1]) {
+        const secs = this.elapsed(); // timed at the last digit, not after the pause
+        this.acceptTimer = setTimeout(() => this.submit(secs), ACCEPT_DELAY_MS);
+      }
+    });
+    this.okBtn.addEventListener('click', () => this.submit());
+    // keep the keyboard open on a phone when the button is tapped
+    this.okBtn.addEventListener('mousedown', (e) => e.preventDefault());
+    $('.tr-quiz .tr-bigpause').addEventListener('click', () => this.pause());
+    $('.tr-resume').addEventListener('click', () => this.resume());
     this.skipBtn.addEventListener('click', () => this.skip());
     this.nextBtn.addEventListener('click', () => this.ask());
     $('.tr-quiz').addEventListener('click', (e) => { if (e.target.tagName !== 'BUTTON') this.focusInput(); });
@@ -163,6 +188,7 @@ export class TrainerUI {
     this.active = false;
     document.removeEventListener('keydown', this.onKey);
     this.pauseClock();
+    clearTimeout(this.acceptTimer);
     this.disarmReset();
   }
 
@@ -208,6 +234,7 @@ export class TrainerUI {
     this.input.disabled = false;
     this.input.hidden = false;
     this.skipBtn.classList.remove('tr-hidden');
+    this.okBtn.classList.remove('tr-hidden');
     this.nextBtn.classList.add('tr-hidden');
     if (!this.msg.textContent) this.setMsg(s.hint, '');
     this.t0 = performance.now();
@@ -226,9 +253,10 @@ export class TrainerUI {
     return (performance.now() - this.t0) / 1000;
   }
 
-  submit() {
+  submit(doneAt = null) {
+    clearTimeout(this.acceptTimer);
     if (this.phase !== 'ask' || this.input.value === '') return;
-    const secs = this.elapsed();
+    const secs = doneAt ?? this.elapsed();
     const typed = this.input.value;
     const [a, b] = this.q;
     if (Number(typed) === a * b) {
@@ -254,6 +282,7 @@ export class TrainerUI {
   /** A wrong answer (or "I don't know"): record it and show the right one until Enter. */
   miss(text) {
     clearTimeout(this.hintTimer);
+    clearTimeout(this.acceptTimer);
     this.stats.record(this.q, false, null, true);
     this.session.answer(false, 0);
     this.refreshFigures();
@@ -265,6 +294,7 @@ export class TrainerUI {
     this.task.querySelector('.tr-answer').textContent = String(this.q[0] * this.q[1]);
     this.setMsg(text, 'bad');
     this.skipBtn.classList.add('tr-hidden');
+    this.okBtn.classList.add('tr-hidden');
     this.nextBtn.classList.remove('tr-hidden');
     this.nextBtn.focus();
   }
@@ -308,6 +338,23 @@ export class TrainerUI {
     } else if (/^\d$/.test(e.key) && e.target === document.body) {
       this.focusInput(); // the digit then lands in the answer box
     }
+  }
+
+  // ---------- pause: hides the question and stops the clock ----------
+  pause() {
+    if (this.view !== 'quiz') return;
+    this.input.blur();
+    clearTimeout(this.acceptTimer);
+    this.pauseClock();
+    this.showView('pause');
+    this.root.querySelector('.tr-resume').focus();
+  }
+
+  resume() {
+    this.showView('quiz');
+    this.resumeClock();
+    this.focusInput();
+    if (this.phase === 'show') this.nextBtn.focus();
   }
 
   // ---------- heat map ----------

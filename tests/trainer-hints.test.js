@@ -28,6 +28,7 @@ test('easy products get no hint', () => {
 test('spoken Russian rhythms only appear in Russian', () => {
   assert.deepEqual(hintFor(6, 6, 'ru'), { text: 'шестью шесть — тридцать шесть' });
   assert.deepEqual(hintFor(5, 5, 'ru'), { text: 'пятью пять — двадцать пять' });
+  assert.deepEqual(hintFor(8, 6, 'ru'), { text: 'шестью восемь — сорок восемь' });
   assert.equal(hintFor(6, 6, 'en').key, 'split');
   assert.equal(hintFor(5, 5, 'de').key, 'fiveOdd');
 });

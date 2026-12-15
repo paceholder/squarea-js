@@ -3,6 +3,10 @@ import { pick } from '../i18n.js';
 import { heatStrings } from '../heatstrings.js';
 
 const en = {
+  enter: 'Enter',
+  pause: 'Pause',
+  paused: 'Paused',
+  resume: 'Resume',
   right: 'Right',
   wrong: 'Wrong',
   streak: 'Streak',
@@ -31,6 +35,10 @@ const en = {
 };
 
 const ru = {
+  enter: 'Ввод',
+  pause: 'Пауза',
+  paused: 'Пауза',
+  resume: 'Продолжить',
   right: 'Верно',
   wrong: 'Ошибки',
   streak: 'Серия',
@@ -59,6 +67,10 @@ const ru = {
 };
 
 const de = {
+  enter: 'Eingabe',
+  pause: 'Pause',
+  paused: 'Pause',
+  resume: 'Weiter geht’s',
   right: 'Richtig',
   wrong: 'Falsch',
   streak: 'Serie',
