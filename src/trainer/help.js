@@ -15,7 +15,7 @@ const en = {
     <ul>
       <li><kbd>Enter</kbd> checks the answer, and continues after a mistake. <kbd>Esc</kbd> is <b>I don&rsquo;t know</b>.</li>
       <li><b>Tables up to</b> limits the factors to 5, 7 or 10.</li>
-      <li><b>Heat map</b> shows every product from the 10 &times; 10 table: green is good, amber is getting there or slow, red is a weak spot. It is the same data that Area Duel uses, so what you practise here shows up there, and the other way round.</li>
+      <li><b>Heat map</b> shows every product from the 10 &times; 10 table: green is good, dark green is excellent (many answers, hardly any mistakes, fast), amber is getting there or slow, red is a weak spot. It is the same data that Area Duel uses, so what you practise here shows up there, and the other way round.</li>
     </ul>`,
 };
 
@@ -33,7 +33,7 @@ const ru = {
     <ul>
       <li><kbd>Enter</kbd> проверяет ответ, а после ошибки идёт дальше. <kbd>Esc</kbd> — то же, что <b>Не знаю</b>.</li>
       <li><b>Таблица до</b> ограничивает множители числом 5, 7 или 10.</li>
-      <li><b>Карта</b> показывает все примеры таблицы 10 &times; 10: зелёные хорошо выучены, жёлтые на подходе или медленные, красные — слабые места. Данные те же, что в Дуэли площадей: что ты тренируешь здесь, видно там, и наоборот.</li>
+      <li><b>Карта</b> показывает все примеры таблицы 10 &times; 10: зелёные хорошо выучены, тёмно-зелёные — отлично (много ответов, почти без ошибок, быстро), жёлтые на подходе или медленные, красные — слабые места. Данные те же, что в Дуэли площадей: что ты тренируешь здесь, видно там, и наоборот.</li>
     </ul>`,
 };
 
@@ -51,7 +51,7 @@ const de = {
     <ul>
       <li><kbd>Enter</kbd> prüft die Antwort und geht nach einem Fehler weiter. <kbd>Esc</kbd> bedeutet <b>Weiß ich nicht</b>.</li>
       <li><b>Einmaleins bis</b> beschränkt die Faktoren auf 5, 7 oder 10.</li>
-      <li><b>Heatmap</b> zeigt alle Aufgaben des 10 &times; 10-Einmaleins: Grün ist gut, Gelb ist auf gutem Weg oder langsam, Rot ist eine Schwachstelle. Es sind dieselben Daten wie im Flächenduell: Was du hier übst, siehst du dort, und umgekehrt.</li>
+      <li><b>Heatmap</b> zeigt alle Aufgaben des 10 &times; 10-Einmaleins: Grün ist gut, Dunkelgrün ist sehr gut (viele Antworten, kaum Fehler, schnell), Gelb ist auf gutem Weg oder langsam, Rot ist eine Schwachstelle. Es sind dieselben Daten wie im Flächenduell: Was du hier übst, siehst du dort, und umgekehrt.</li>
     </ul>`,
 };
 

@@ -37,13 +37,13 @@ export function injectHeatCss() {
 
 /**
  * Fill `legend`, `table` and `weakLine` (elements) from `stats`.
- * `text` has legendNew/Weak/Shaky/Good, weakLine ("{list}"), weakNone and the tooltip templates
+ * `text` has legendNew/Weak/Shaky/Good/Great, weakLine ("{list}"), weakNone and the tooltip templates
  * tipCounts ("{r} × {c} = {p}: {ok} right, {fail} wrong"), tipTurn and tipDrill (" , {s} s per right answer").
  */
 export function renderHeat({ stats, legend, table, weakLine, text, fmt }) {
   legend.textContent = '';
   for (const [key, label] of [['new', text.legendNew], ['weak', text.legendWeak],
-    ['shaky', text.legendShaky], ['good', text.legendGood]]) {
+    ['shaky', text.legendShaky], ['good', text.legendGood], ['great', text.legendGreat]]) {
     const item = el('span', 'heat-legenditem');
     const swatch = el('i', 'heat-swatch');
     swatch.style.background = HEAT_COLORS[key];
@@ -64,7 +64,7 @@ export function renderHeat({ stats, legend, table, weakLine, text, fmt }) {
         cell.classList.add('heat-unused');
       } else {
         const [ok, fail] = stats.get(r, c);
-        cell.style.background = heatColor(ok, fail, stats.isSlow(r, c));
+        cell.style.background = heatColor(ok, fail, stats.isSlow(r, c), stats.isFast(r, c));
         cell.append(el('span', '', ok + fail ? `${ok} / ${fail}` : ' '));
         const turn = stats.avgSeconds(r, c), drill = stats.avgDrillSeconds(r, c);
         cell.title = fmt(text.tipCounts, { r, c, p: r * c, ok, fail })

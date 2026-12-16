@@ -213,3 +213,14 @@ test('trainer slowness allows for the number of digits to type', () => {
   assert.ok(s.drillSlowness(10, 10) < s.drillSlowness(6, 7));
   assert.ok(s.isSlow(6, 7) && !s.isSlow(10, 10));
 });
+
+test('proven fast needs several timed answers, all quick on average', () => {
+  const s = new Stats(memoryStorage());
+  for (let i = 0; i < 4; i++) s.record([6, 7], true, 3, true);
+  s.record([6, 7], true); // untimed (hinted) answers do not count
+  assert.ok(!s.isFast(6, 7));
+  s.record([6, 7], true, 3, true);
+  assert.ok(s.isFast(6, 7));
+  for (let i = 0; i < 5; i++) s.record([4, 5], true, 6, true);
+  assert.ok(!s.isFast(4, 5) && !s.isSlow(4, 5));
+});

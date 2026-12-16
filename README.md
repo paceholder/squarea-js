@@ -103,7 +103,8 @@ squares at the end wins. A player with no room left is skipped.
   The time a right answer takes is recorded too: products that are right but slow (about 19 s or more
   on average, walking included) come up a little more often and stay amber on the heat map.
 - **Heat map:** **My progress: heat map** in the menu, or **Heat map** during a game (the computer waits
-  until you come back), shows the whole 10 × 10 multiplication table: green products are good, amber ones are
+  until you come back), shows the whole 10 × 10 multiplication table: green products are good, dark green ones excellent (8 or more answers,
+  at most 10% wrong, and fast), amber ones are
   getting there, red ones are weak spots and grey ones were never asked. The weakest products are listed
   above the table. The history is erased there with **Reset statistics**, which needs a second click to
   confirm. The data stays on your device and is not shared between browsers.

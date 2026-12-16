@@ -9,7 +9,9 @@ export const TABLES = [5, 7, 10];
 // Levelling up starts when this share of the products is green and reaches full strength when all are.
 const LEVEL_FROM = 0.8;
 
-const isGood = (stats, a, b) => heatStatus(...stats.get(a, b), stats.isSlow(a, b)) === 'good';
+/** Green on the heat map, light or dark. */
+const isGood = (stats, a, b) =>
+  ['good', 'great'].includes(heatStatus(...stats.get(a, b), stats.isSlow(a, b), stats.isFast(a, b)));
 
 /**
  * Draw a product by the shared weights (mistakes, slowness, rarity). When most products are green,

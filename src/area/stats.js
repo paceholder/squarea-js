@@ -12,6 +12,10 @@ export const DRILL_FAST_SECONDS = 3;
 export const DRILL_SLOW_SECONDS = 15;
 // Typing takes longer for a longer answer, so trainer times are compared as if every answer had two digits.
 export const DIGIT_SECONDS = 0.5;
+// "Fast" (needed for the best heat-map colour) takes this many timed answers with hardly any slowness:
+// about 4 s on average in the trainer, about 10 s for an Area Duel turn.
+const FAST_MIN_TIMED = 5;
+const FAST_MAX_SLOWNESS = 1 / 12;
 const MAX_SECONDS = 60;
 const SLOW_BOOST = 1.5; // the most a slow product adds to its weight: a nudge, not a rule
 const DRILL_SLOW_BOOST = 4; // in the trainer, speed is the point, so slowness counts for more
@@ -127,6 +131,12 @@ export class Stats {
   /** Right but slow: such a product is not yet "good". */
   isSlow(a, b) {
     return this.slowness(a, b) >= 0.5;
+  }
+
+  /** Proven fast: enough timed answers, and quick in every game they came from. */
+  isFast(a, b) {
+    const r = this.d[Stats.pairKey(a, b)] || {};
+    return (r.n || 0) + (r.dn || 0) >= FAST_MIN_TIMED && this.slowness(a, b) <= FAST_MAX_SLOWNESS;
   }
 
   /**
