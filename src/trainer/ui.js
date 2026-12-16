@@ -2,7 +2,7 @@
 // Question choice and the tally live in session.js, the long-term record in ../area/stats.js; this file is DOM and input.
 import { sharedStats } from '../area/stats.js';
 import { HEAT_CSS, injectHeatCss, renderHeat } from '../heatview.js';
-import { Session, TABLES, nextQuestion, mastered, isSlowAnswer } from './session.js';
+import { Session, TABLES, mastered, isSlowAnswer } from './session.js';
 import { decimal, lang } from '../i18n.js';
 import { HINT_AFTER_SECONDS, hintFor } from './hints.js';
 import { strings as s, fmt } from './strings.js';
@@ -134,6 +134,7 @@ export class TrainerUI {
       <section class="tr-paused tr-hidden" data-view="pause">
         <h2>${s.paused}</h2>
         <button type="button" class="tr-btn tr-next tr-bigpause tr-resume">▶ ${s.resume}</button>
+        <button type="button" class="tr-btn tr-heatbtn">${s.heatBtn}</button>
       </section>
       <section class="tr-stats tr-hidden" data-view="stats">
         <h2>${s.statsTitle}</h2>
@@ -185,7 +186,7 @@ export class TrainerUI {
     this.nextBtn.addEventListener('click', () => this.ask());
     $('.tr-quiz').addEventListener('click', (e) => { if (e.target.tagName !== 'BUTTON') this.focusInput(); });
     $('.tr-select').addEventListener('change', (e) => this.setMax(Number(e.target.value)));
-    $('.tr-heatbtn').addEventListener('click', () => this.showStats());
+    for (const b of root.querySelectorAll('.tr-heatbtn')) b.addEventListener('click', () => this.showStats());
     $('.tr-statback').addEventListener('click', () => this.closeStats());
     $('.tr-statreset').addEventListener('click', () => this.onResetClick());
   }
@@ -239,7 +240,7 @@ export class TrainerUI {
 
   // ---------- quiz ----------
   ask() {
-    this.q = nextQuestion(this.stats, this.maxn, this.q);
+    this.q = this.session.next(this.stats, this.maxn, this.q);
     if (this.phase === 'show') this.setMsg(s.hint, ''); // leaving a miss: drop its message
     this.phase = 'ask';
     this.task.classList.remove('tr-miss');
@@ -304,6 +305,7 @@ export class TrainerUI {
     clearTimeout(this.acceptTimer);
     this.stats.record(this.q, false, null, true);
     this.session.answer(false, 0);
+    this.session.missed(this.q);
     this.refreshFigures();
     this.phase = 'show';
     this.input.disabled = true;
@@ -385,6 +387,7 @@ export class TrainerUI {
   }
 
   showStats() {
+    this.statsFrom = this.view; // 'quiz' or 'pause': Back returns there
     this.pauseClock();
     this.renderStats();
     this.showView('stats');
@@ -392,6 +395,12 @@ export class TrainerUI {
 
   closeStats() {
     this.disarmReset();
+    if (this.statsFrom === 'pause') { // still paused: the clock stays stopped
+      this.showView('pause');
+      this.refreshFigures();
+      this.root.querySelector('.tr-resume').focus();
+      return;
+    }
     this.showView('quiz');
     this.resumeClock();
     this.refreshFigures();

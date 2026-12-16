@@ -103,9 +103,14 @@ squares at the end wins. A player with no room left is skipped.
   The time a right answer takes is recorded too: products that are right but slow (about 19 s or more
   on average, walking included) come up a little more often and stay amber on the heat map.
 - **Heat map:** **My progress: heat map** in the menu, or **Heat map** during a game (the computer waits
-  until you come back), shows the whole 10 × 10 multiplication table: green products are good, dark green ones excellent (8 or more answers,
-  at most 10% wrong, and fast), amber ones are
-  getting there, red ones are weak spots and grey ones were never asked. The weakest products are listed
+  until you come back), shows the whole 10 × 10 multiplication table, with 7×8 and 8×7 kept apart (Area Duel asks only the area, so
+  its answers count for both). Grey was never asked, and the other colours lie on
+  one line around it: red ← yellow ← grey → light green → green → dark green. Right answers move a product towards
+  dark green, wrong ones one colour back, down to yellow and red. Behind the greens is the product's *strength*, the
+  days it should stay fresh (1, 3, 7, 14, 30, 60, 120): light green 1, green 3–7, dark green 14 or more. A right
+  answer that is not slow adds a step once half the strength has passed (dark green needs a quick one). Once the
+  strength has passed, a green slides back gradually, one colour at three times the strength; a break alone never
+  makes a product yellow or red. The weakest products are listed
   above the table. The history is erased there with **Reset statistics**, which needs a second click to
   confirm. The data stays on your device and is not shared between browsers.
 
@@ -117,11 +122,13 @@ After a wrong answer, or **I don't know** (`Esc`), the right answer is shown unt
 - **Which questions:** the same weighting as in Area Duel: products answered wrongly and products asked
   rarely come up more often, and so do products you answer slowly (about 9 s or more on average, with 0.5 s
   allowed for each extra digit to type). When most products are green, the green ones answered fewer times
-  are preferred, gradually more so as the map fills up, so that all catch up. The same product is never asked twice in a row, and the factors come in random order. **Tables up to** limits them to 5, 7 or 10.
+  are preferred, gradually more so as the map fills up, so that all catch up. Products overdue for a repeat come up
+  more often too. 7×8 and 8×7 are separate questions, and after a miss the swapped one follows a few questions
+  later. The same product is never asked twice in a row. **Tables up to** limits them to 5, 7 or 10.
 - **Top strip:** right and wrong answers, the current streak, the average time of a right answer (all for
   this visit) and **Mastered**, how many products are green on the heat map.
 - **Shared data:** answers are written to the same record as Area Duel's (`localStorage`,
-  `squarea.area.stats`), and **Heat map** shows the same table, so practice in one game shows in the other.
+  `squarea.stats.v2`), and **Heat map** shows the same table, so practice in one game shows in the other.
   Typed answers are timed on a shorter scale than Area Duel turns (which include walking the rectangle), so
   the trainer's times are kept in separate fields (`dt`/`dn`) of that record; a product is slow if it is slow in either.
 

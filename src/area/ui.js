@@ -129,8 +129,8 @@ export class AreaUI {
     this.stats = sharedStats();
     this.game = new Game({
       rng: this.rng,
-      weight: (a, b) => this.stats.weight(a, b),
-      onAnswer: (pair, ok, secs) => this.stats.record(pair, ok, secs),
+      weight: (a, b) => (this.stats.weight(a, b) + this.stats.weight(b, a)) / 2, // either order
+      onAnswer: (pair, ok, secs) => this.stats.recordEither(pair, ok, secs),
     });
     this.mode = 'hc';
     this.level = 'medium';

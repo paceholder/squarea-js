@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Stats, memoryStorage, weightedChoice, sharedStats, STATS_KEY } from '../src/area/stats.js';
+import { Stats, memoryStorage, weightedChoice, sharedStats, STATS_KEY, OLD_STATS_KEY } from '../src/area/stats.js';
 import { mulberry32 } from '../src/rng.js';
 
 test('a new product has weight 4; mistakes raise it, right answers lower it', () => {
@@ -41,13 +41,16 @@ test('totals() adds up right and wrong answers over all products', () => {
   assert.deepEqual(s.totals(), [2, 1]);
 });
 
-test('products are unordered: 7x8 and 8x7 share a record', () => {
+test('7x8 and 8x7 have separate records; an Area Duel answer counts for both, once in the totals', () => {
   const s = new Stats(memoryStorage());
   s.record([8, 7], false);
   s.record([7, 8], true);
-  assert.deepEqual(s.get(7, 8), [1, 1]);
-  assert.deepEqual(s.get(8, 7), [1, 1]);
-  assert.deepEqual(Object.keys(s.d), ['7,8']);
+  assert.deepEqual(s.get(7, 8), [1, 0]);
+  assert.deepEqual(s.get(8, 7), [0, 1]);
+  s.recordEither([3, 4], true);
+  s.recordEither([5, 5], false);
+  assert.deepEqual([s.get(3, 4), s.get(4, 3), s.get(5, 5)], [[1, 0], [1, 0], [0, 1]]);
+  assert.deepEqual(s.totals(), [2, 2]);
 });
 
 test('records persist through the injected storage and survive a reload', () => {
@@ -94,46 +97,6 @@ test('pairs are a <= b within 2..maxn', () => {
   assert.ok(Stats.pairs(10).every(([a, b]) => a >= 2 && a <= b && b <= 10));
 });
 
-test('pick is biased towards products answered wrongly', () => {
-  const s = new Stats(memoryStorage());
-  for (let i = 0; i < 6; i++) s.record([7, 8], false);
-  const rng = mulberry32(4);
-  let hits = 0;
-  const N = 2000;
-  for (let i = 0; i < N; i++) {
-    const [a, b] = s.pick(10, rng);
-    assert.ok(a >= 2 && a <= b && b <= 10);
-    if (a === 7 && b === 8) hits++;
-  }
-  // weight 25.4 against 44 new products of weight 4: about 13 %, versus 2 % for an unbiased draw
-  assert.ok(hits / N > 0.09, `7x8 drawn ${hits}/${N}`);
-});
-
-test('pick favours products that were rarely asked over well-practised ones', () => {
-  const s = new Stats(memoryStorage());
-  for (const [a, b] of Stats.pairs(10)) {
-    if (a === 7 && b === 8) continue; // the one product never asked
-    for (let i = 0; i < 40; i++) s.record([a, b], true);
-  }
-  const rng = mulberry32(11);
-  let hits = 0;
-  const N = 3000;
-  for (let i = 0; i < N; i++) {
-    const [a, b] = s.pick(10, rng);
-    if (a === 7 && b === 8) hits++;
-  }
-  // weight 4 against 44 practised products of about 1.07: about 8 %, versus 2 % for an unbiased draw
-  assert.ok(hits / N > 0.05, `7x8 drawn ${hits}/${N}`);
-});
-
-test('without any history pick is roughly uniform', () => {
-  const s = new Stats(memoryStorage());
-  const rng = mulberry32(8);
-  const seen = new Set();
-  for (let i = 0; i < 1500; i++) seen.add(s.pick(5, rng).join('x'));
-  assert.equal(seen.size, 10);
-});
-
 test('weightedChoice respects the weights', () => {
   const rng = mulberry32(2);
   let a = 0;
@@ -177,7 +140,7 @@ test('timing is optional, capped, persisted, and ignored for wrong answers', () 
   assert.equal(s.avgSeconds(3, 4), null);
   s.record([3, 4], true, 1000);
   assert.equal(s.avgSeconds(3, 4), 60);
-  assert.equal(new Stats(st).avgSeconds(4, 3), 60);
+  assert.equal(new Stats(st).avgSeconds(3, 4), 60);
 });
 
 test('trainer times are kept apart from Area Duel turn times and use a shorter scale', () => {
@@ -214,13 +177,68 @@ test('trainer slowness allows for the number of digits to type', () => {
   assert.ok(s.isSlow(6, 7) && !s.isSlow(10, 10));
 });
 
-test('proven fast needs several timed answers, all quick on average', () => {
-  const s = new Stats(memoryStorage());
-  for (let i = 0; i < 4; i++) s.record([6, 7], true, 3, true);
-  s.record([6, 7], true); // untimed (hinted) answers do not count
-  assert.ok(!s.isFast(6, 7));
-  s.record([6, 7], true, 3, true);
-  assert.ok(s.isFast(6, 7));
-  for (let i = 0; i < 5; i++) s.record([4, 5], true, 6, true);
-  assert.ok(!s.isFast(4, 5) && !s.isSlow(4, 5));
+const DAY = 86400000;
+/** Stats with a clock that the test moves, in days. */
+function clocked(storage = memoryStorage()) {
+  let day = 100;
+  const s = new Stats(storage, STATS_KEY, () => day * DAY + DAY / 2);
+  return { s, later: (n) => { day += n; } };
+}
+
+test('strength grows with quick answers on different days; mistakes push back through yellow to red', () => {
+  const { s, later } = clocked();
+  const answer = (ok) => { s.record([6, 7], ok, 2, true); return s.look(6, 7).status; };
+  for (let i = 0; i < 20; i++) assert.equal(answer(true), 'fair');
+  later(1); assert.equal(answer(true), 'good');  // 3 days
+  later(2); answer(true);                        // 7 days
+  later(4); assert.equal(answer(true), 'great'); // 14 days
+  assert.equal(s.look(7, 6).status, 'new');
+  for (const colour of ['good', 'fair', 'shaky', 'weak', 'weak']) assert.equal(answer(false), colour);
+  for (const colour of ['shaky', 'fair']) assert.equal(answer(true), colour);
+});
+
+test('slow or untimed answers add no strength, and dark green needs a quick one', () => {
+  const { s, later } = clocked();
+  s.record([3, 4], true, 2, true);
+  later(5); s.record([3, 4], true, 12, true);
+  later(5); s.record([3, 4], true, null, true);
+  assert.equal(s.look(3, 4).status, 'fair');
+  for (let i = 0; i < 6; i++) { later(10); s.record([3, 4], true, 7, true); }
+  assert.equal(s.look(3, 4).status, 'good');
+  later(10); s.record([3, 4], true, 3, true);
+  assert.equal(s.look(3, 4).status, 'great');
+});
+
+test('an overdue product is stale and weighs more; a right answer refreshes it', () => {
+  const { s, later } = clocked();
+  s.record([3, 4], true, 2, true);
+  later(1); s.record([3, 4], true, 2, true); // 3 days
+  const fresh = s.weight(3, 4);
+  later(9);
+  assert.deepEqual([s.look(3, 4).status, s.look(3, 4).slid, s.look(3, 4).days], ['fair', 1, 9]);
+  assert.equal(s.weight(3, 4), fresh + 2);
+  s.record([3, 4], true, null, true);
+  assert.equal(s.look(3, 4).slid, 0);
+  assert.equal(s.look(3, 4).status, 'good');
+});
+
+test('the history keeps the last 10 answers, and recent times replace the lifetime average', () => {
+  const { s } = clocked();
+  for (let i = 0; i < 12; i++) s.record([6, 7], true, 20, true);
+  for (let i = 0; i < 10; i++) s.record([6, 7], true, 2, true);
+  assert.equal(s.d['6x7'].h.length, 10);
+  assert.equal(s.avgDrillSeconds(6, 7), 2);
+});
+
+test('old records are converted once, to both orders, looking as before', () => {
+  const store = memoryStorage();
+  store.setItem(OLD_STATS_KEY, JSON.stringify({
+    '6,7': { ok: 9, fail: 0, dt: 18, dn: 9 }, '3,4': { ok: 4, fail: 0 }, '2,3': { ok: 1, fail: 0 }, '8,9': { ok: 0, fail: 2 }, '5,5': { ok: 3, fail: 0 },
+  }));
+  const { s } = clocked(store);
+  assert.deepEqual([[6, 7], [7, 6], [4, 3], [3, 2], [9, 8]].map((p) => s.look(...p).status), ['great', 'great', 'good', 'fair', 'weak']);
+  assert.deepEqual(s.totals(), [17, 2]);
+  assert.deepEqual(clocked(store).s.totals(), [17, 2]);
+  s.reset();
+  assert.deepEqual(clocked(store).s.totals(), [0, 0]);
 });

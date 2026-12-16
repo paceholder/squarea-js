@@ -9,7 +9,7 @@ export const HEAT_CSS = `
 .heat-swatch { width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(45, 52, 54, .35); }
 /* the table shrinks with the window height so it fits without scrolling on a laptop */
 .heat-table { display: grid; grid-template-columns: 0.7fr repeat(10, 1fr); gap: 3px;
-  width: min(100%, 760px, calc((100vh - 400px) * 1.36)); min-width: 300px; }
+  width: min(100%, 760px, calc((100vh - 440px) * 1.36)); min-width: 300px; }
 .heat-axis { display: flex; align-items: center; justify-content: center; font-weight: 800; color: #2d3436;
   background: #dfe6e9; border-radius: 6px; font-size: clamp(11px, 2.2vw, 17px); }
 .heat-cell { aspect-ratio: 1.4; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -37,13 +37,13 @@ export function injectHeatCss() {
 
 /**
  * Fill `legend`, `table` and `weakLine` (elements) from `stats`.
- * `text` has legendNew/Weak/Shaky/Good/Great, weakLine ("{list}"), weakNone and the tooltip templates
+ * `text` has legendNew/Weak/Shaky/Fair/Good/Great, tipDays, weakLine ("{list}"), weakNone and the tooltip templates
  * tipCounts ("{r} × {c} = {p}: {ok} right, {fail} wrong"), tipTurn and tipDrill (" , {s} s per right answer").
  */
 export function renderHeat({ stats, legend, table, weakLine, text, fmt }) {
   legend.textContent = '';
   for (const [key, label] of [['new', text.legendNew], ['weak', text.legendWeak],
-    ['shaky', text.legendShaky], ['good', text.legendGood], ['great', text.legendGreat]]) {
+    ['shaky', text.legendShaky], ['fair', text.legendFair], ['good', text.legendGood], ['great', text.legendGreat]]) {
     const item = el('span', 'heat-legenditem');
     const swatch = el('i', 'heat-swatch');
     swatch.style.background = HEAT_COLORS[key];
@@ -64,12 +64,14 @@ export function renderHeat({ stats, legend, table, weakLine, text, fmt }) {
         cell.classList.add('heat-unused');
       } else {
         const [ok, fail] = stats.get(r, c);
-        cell.style.background = heatColor(ok, fail, stats.isSlow(r, c), stats.isFast(r, c));
+        const look = stats.look(r, c);
+        cell.style.background = heatColor(look);
         cell.append(el('span', '', ok + fail ? `${ok} / ${fail}` : ' '));
         const turn = stats.avgSeconds(r, c), drill = stats.avgDrillSeconds(r, c);
         cell.title = fmt(text.tipCounts, { r, c, p: r * c, ok, fail })
           + (turn === null ? '' : fmt(text.tipTurn, { s: decimal(turn, 0) }))
-          + (drill === null ? '' : fmt(text.tipDrill, { s: decimal(drill, 1) }));
+          + (drill === null ? '' : fmt(text.tipDrill, { s: decimal(drill, 1) }))
+          + (ok + fail ? fmt(text.tipDays, { n: look.days }) : '');
       }
       table.append(cell);
     }

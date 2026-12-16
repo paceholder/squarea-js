@@ -151,7 +151,7 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
   const history = {
     '7,8': { ok: 1, fail: 4 }, '6,9': { ok: 0, fail: 2 }, '4,7': { ok: 2, fail: 2 }, '8,8': { ok: 5, fail: 3 },
     '3,4': { ok: 2, fail: 0 }, '3,6': { ok: 2, fail: 1 }, '2,2': { ok: 4, fail: 0 }, '2,5': { ok: 6, fail: 0 },
-    '5,5': { ok: 9, fail: 0 }, '5,6': { ok: 5, fail: 0 }, '9,9': { ok: 6, fail: 1 }, '3,3': { ok: 4, fail: 0 },
+    '5,5': { ok: 9, fail: 0, dt: 18, dn: 9 }, '5,6': { ok: 5, fail: 0 }, '9,9': { ok: 6, fail: 1 }, '3,3': { ok: 4, fail: 0 }, '4,4': { ok: 9, fail: 0, dt: 20, dn: 9 }, '2,3': { ok: 1, fail: 0 },
   };
   await page.evaluateOnNewDocument((h) => localStorage.setItem('squarea.area.stats', JSON.stringify(h)), history);
   await page.goto(base + '#area', { waitUntil: 'networkidle0' });
