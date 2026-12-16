@@ -205,3 +205,11 @@ test('two views of one storage share data only through sharedStats()', () => {
   const s1 = sharedStats(), s2 = sharedStats();
   assert.equal(s1, s2);
 });
+
+test('trainer slowness allows for the number of digits to type', () => {
+  const s = new Stats(memoryStorage());
+  for (const p of [[2, 4], [6, 7], [10, 10]]) s.record(p, true, 9, true);
+  assert.ok(s.drillSlowness(2, 4) > s.drillSlowness(6, 7));
+  assert.ok(s.drillSlowness(10, 10) < s.drillSlowness(6, 7));
+  assert.ok(s.isSlow(6, 7) && !s.isSlow(10, 10));
+});

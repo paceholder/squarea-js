@@ -114,8 +114,9 @@ A big line shows a product, say `7 × 8 =`; type the answer and press Enter. A r
 After a wrong answer, or **I don't know** (`Esc`), the right answer is shown until you press Enter.
 
 - **Which questions:** the same weighting as in Area Duel: products answered wrongly and products asked
-  rarely come up more often, and so do products you answer slowly (about 10 s or more). The same product is
-  never asked twice in a row, and the factors come in random order. **Tables up to** limits them to 5, 7 or 10.
+  rarely come up more often, and so do products you answer slowly (about 9 s or more on average, with 0.5 s
+  allowed for each extra digit to type). When most products are green, the green ones answered fewer times
+  are preferred, gradually more so as the map fills up, so that all catch up. The same product is never asked twice in a row, and the factors come in random order. **Tables up to** limits them to 5, 7 or 10.
 - **Top strip:** right and wrong answers, the current streak, the average time of a right answer (all for
   this visit) and **Mastered**, how many products are green on the heat map.
 - **Shared data:** answers are written to the same record as Area Duel's (`localStorage`,

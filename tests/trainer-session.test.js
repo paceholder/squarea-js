@@ -68,3 +68,31 @@ test('the session tallies answers, the streak and the average time of right answ
 test('an answer is slow from the trainer threshold on', () => {
   assert.ok(!isSlowAnswer(8) && isSlowAnswer(15));
 });
+
+/** How often each product is asked in 4000 draws from the tables up to 5. */
+function tally(stats) {
+  const rng = mulberry32(5);
+  const count = {};
+  for (let i = 0; i < 4000; i++) {
+    const k = Stats.pairKey(...nextQuestion(stats, 5, null, rng));
+    count[k] = (count[k] || 0) + 1;
+  }
+  return count;
+}
+
+test('when everything is green, products with fewer answers are asked more often, but not overwhelmingly', () => {
+  const s = new Stats(memoryStorage());
+  for (const p of Stats.pairs(5)) for (let i = 0; i < (p.join() === '3,4' ? 3 : 10); i++) s.record(p, true, 2, true);
+  assert.deepEqual(mastered(s, 5), [10, 10]);
+  const count = tally(s);
+  const ratio = count['3,4'] / count['2,3'];
+  assert.ok(ratio > 2.5 && ratio < 5, `${count['3,4']} vs ${count['2,3']}`);
+});
+
+test('when everything is green and equally practised, slower products are asked more often', () => {
+  const s = new Stats(memoryStorage());
+  for (const p of Stats.pairs(5)) for (let i = 0; i < 6; i++) s.record(p, true, p.join() === '3,4' ? 8 : 2, true);
+  assert.deepEqual(mastered(s, 5), [10, 10]);
+  const count = tally(s);
+  assert.ok(count['3,4'] > 1.6 * count['2,3'], `${count['3,4']} vs ${count['2,3']}`);
+});

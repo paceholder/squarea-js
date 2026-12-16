@@ -10,9 +10,11 @@ export const SLOW_SECONDS = 30;
 // The trainer times a typed answer only (no walking), so it has its own, much shorter scale.
 export const DRILL_FAST_SECONDS = 3;
 export const DRILL_SLOW_SECONDS = 15;
+// Typing takes longer for a longer answer, so trainer times are compared as if every answer had two digits.
+export const DIGIT_SECONDS = 0.5;
 const MAX_SECONDS = 60;
 const SLOW_BOOST = 1.5; // the most a slow product adds to its weight: a nudge, not a rule
-const DRILL_SLOW_BOOST = 3; // in the trainer, speed is the point, so slowness counts for more
+const DRILL_SLOW_BOOST = 4; // in the trainer, speed is the point, so slowness counts for more
 
 /** Pick one item with probability proportional to its weight. */
 export function weightedChoice(rng, items, weights) {
@@ -109,11 +111,12 @@ export class Stats {
     return Math.min(1, Math.max(0, (avg - FAST_SECONDS) / (SLOW_SECONDS - FAST_SECONDS)));
   }
 
-  /** The same for the trainer, on the shorter DRILL_* scale. */
+  /** The same for the trainer, on the shorter DRILL_* scale and allowing for the digits to type. */
   drillSlowness(a, b) {
     const avg = this.avgDrillSeconds(a, b);
     if (avg === null) return 0;
-    return Math.min(1, Math.max(0, (avg - DRILL_FAST_SECONDS) / (DRILL_SLOW_SECONDS - DRILL_FAST_SECONDS)));
+    const fair = avg - DIGIT_SECONDS * (String(a * b).length - 2);
+    return Math.min(1, Math.max(0, (fair - DRILL_FAST_SECONDS) / (DRILL_SLOW_SECONDS - DRILL_FAST_SECONDS)));
   }
 
   /** The worse of the two: a product that is slow in either game is slow. */

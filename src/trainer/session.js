@@ -1,25 +1,47 @@
 // Multiplication trainer: question choice and the running tally of one visit. Pure, no DOM.
 // The long-term record (right/wrong counts and timings per product) lives in the shared Stats.
 import { randomRng } from '../rng.js';
-import { Stats, DRILL_SLOW_SECONDS } from '../area/stats.js';
+import { Stats, weightedChoice, DRILL_SLOW_SECONDS } from '../area/stats.js';
 import { heatStatus } from '../area/heat.js';
 
 export const TABLES = [5, 7, 10];
 
+// Levelling up starts when this share of the products is green and reaches full strength when all are.
+const LEVEL_FROM = 0.8;
+
+const isGood = (stats, a, b) => heatStatus(...stats.get(a, b), stats.isSlow(a, b)) === 'good';
+
 /**
- * The next question [a, b] (asked as a × b): weighted towards products answered wrongly, answered
- * slowly or rarely asked, never the same product twice in a row, and with the factors in random order.
+ * Draw a product by the shared weights (mistakes, slowness, rarity). When most products are green,
+ * the green ones answered less often than the others are also preferred, so that they catch up.
+ * This fades in gradually, and leaves the weights of products that are not green alone.
+ */
+function draw(stats, maxn, rng) {
+  const pairs = Stats.pairs(maxn);
+  const green = pairs.map(([a, b]) => isGood(stats, a, b));
+  const counts = pairs.map(([a, b]) => { const [ok, fail] = stats.get(a, b); return ok + fail; });
+  const greens = green.filter(Boolean).length;
+  const strength = Math.max(0, (greens / pairs.length - LEVEL_FROM) / (1 - LEVEL_FROM));
+  const usual = counts.reduce((sum, n, i) => sum + (green[i] ? n : 0), 0) / (greens || 1);
+  const weights = pairs.map(([a, b], i) =>
+    stats.weight(a, b) * (green[i] ? ((1 + usual) / (1 + counts[i])) ** strength : 1));
+  return weightedChoice(rng, pairs, weights);
+}
+
+/**
+ * The next question [a, b] (asked as a × b): see draw() for the choice; never the same product twice
+ * in a row, and with the factors in random order.
  */
 export function nextQuestion(stats, maxn, prev = null, rng = randomRng) {
-  let pair = stats.pick(maxn, rng);
-  for (let i = 0; i < 8 && prev && Stats.pairKey(...pair) === Stats.pairKey(...prev); i++) pair = stats.pick(maxn, rng);
+  let pair = draw(stats, maxn, rng);
+  for (let i = 0; i < 8 && prev && Stats.pairKey(...pair) === Stats.pairKey(...prev); i++) pair = draw(stats, maxn, rng);
   return rng() < 0.5 ? [pair[0], pair[1]] : [pair[1], pair[0]];
 }
 
 /** [products that are good on the heat map, all products] for the tables up to maxn. */
 export function mastered(stats, maxn) {
   const pairs = Stats.pairs(maxn);
-  const good = pairs.filter(([a, b]) => heatStatus(...stats.get(a, b), stats.isSlow(a, b)) === 'good').length;
+  const good = pairs.filter(([a, b]) => isGood(stats, a, b)).length;
   return [good, pairs.length];
 }
 
